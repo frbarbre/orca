@@ -13,16 +13,30 @@ import { translate } from '@/i18n/i18n'
 import { isSourceControlFileArea, type SourceControlFileFilterKey } from './file-category'
 
 // Why per group: a hidden area says nothing about file types, so each group names only its own.
-function shownLabel(
+function shownLabels(
   present: readonly SourceControlFileFilterKey[],
   hidden: ReadonlySet<SourceControlFileFilterKey>,
   none: string
-): string | null {
+): string[] {
   if (!present.some((key) => hidden.has(key))) {
-    return null
+    return []
   }
   const shown = present.filter((key) => !hidden.has(key))
-  return shown.length === 0 ? none : shown.map(getFileCategoryLabel).join(', ')
+  return shown.length === 0 ? [none] : shown.map(getFileCategoryLabel)
+}
+
+function appliedFiltersLabel(count: number): string {
+  return count === 1
+    ? translate(
+        'auto.components.right.sidebar.SourceControl.fileCategory.appliedSingular',
+        '{{count}} filter applied',
+        { count }
+      )
+    : translate(
+        'auto.components.right.sidebar.SourceControl.fileCategory.appliedPlural',
+        '{{count}} filters applied',
+        { count }
+      )
 }
 
 function getFileCategoryLabel(category: SourceControlFileFilterKey): string {
@@ -96,28 +110,27 @@ export function SourceControlFileCategoryFilter({
 }): React.JSX.Element {
   const presentTypes = presentFileCategories.filter((key) => !isSourceControlFileArea(key))
   const presentAreas = presentFileCategories.filter(isSourceControlFileArea)
-  const triggerLabel = !isCategoryFilterActive
+  const shownTypes = shownLabels(
+    presentTypes,
+    hiddenFileCategories,
+    translate('auto.components.right.sidebar.SourceControl.fileCategory.noTypes', 'No file types')
+  )
+  const shownAreas = shownLabels(
+    presentAreas,
+    hiddenFileCategories,
+    translate('auto.components.right.sidebar.SourceControl.fileArea.none', 'No areas')
+  )
+  const fullLabel = !isCategoryFilterActive
     ? translate(
         'auto.components.right.sidebar.SourceControl.fileCategory.allTypes',
         'All file types'
       )
-    : [
-        shownLabel(
-          presentTypes,
-          hiddenFileCategories,
-          translate(
-            'auto.components.right.sidebar.SourceControl.fileCategory.noTypes',
-            'No file types'
-          )
-        ),
-        shownLabel(
-          presentAreas,
-          hiddenFileCategories,
-          translate('auto.components.right.sidebar.SourceControl.fileArea.none', 'No areas')
-        )
-      ]
-        .filter(Boolean)
-        .join(' · ')
+    : [shownTypes.join(', '), shownAreas.join(', ')].filter(Boolean).join(' · ')
+  const hiddenCount = presentFileCategories.filter((key) => hiddenFileCategories.has(key)).length
+  const triggerLabel =
+    isCategoryFilterActive && shownTypes.length + shownAreas.length > 1
+      ? appliedFiltersLabel(hiddenCount)
+      : fullLabel
   const checkbox = (category: SourceControlFileFilterKey): React.JSX.Element => (
     <DropdownMenuCheckboxItem
       key={category}
@@ -140,7 +153,7 @@ export function SourceControlFileCategoryFilter({
         {compact && isCategoryFilterActive ? (
           <button
             type="button"
-            title={triggerLabel}
+            title={fullLabel}
             aria-label={ariaLabel}
             data-filter-active="true"
             className="flex h-5 min-w-0 items-center gap-1 rounded-full border border-border bg-muted px-2 text-[11px] text-foreground hover:bg-accent"
@@ -154,7 +167,7 @@ export function SourceControlFileCategoryFilter({
             type="button"
             variant="ghost"
             size="icon-xs"
-            title={triggerLabel}
+            title={fullLabel}
             aria-label={ariaLabel}
             className="text-muted-foreground hover:text-foreground"
             onClick={(event) => event.stopPropagation()}
@@ -167,6 +180,7 @@ export function SourceControlFileCategoryFilter({
             variant="outline"
             size="xs"
             className="w-full justify-start"
+            title={fullLabel}
             aria-label={ariaLabel}
           >
             <ListFilter className="size-3.5" aria-hidden="true" />

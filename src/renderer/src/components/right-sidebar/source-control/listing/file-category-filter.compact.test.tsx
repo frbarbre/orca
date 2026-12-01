@@ -31,7 +31,7 @@ describe('compact file type filter', () => {
     expect(render(true)).toContain('>Implementation</span>')
   })
 
-  it('names a hidden area in the header, and lint baselines as a file type', () => {
+  it('counts the hidden categories when more than one category is still shown', () => {
     const markup = renderToStaticMarkup(
       <SourceControlFileCategoryFilter
         compact
@@ -41,6 +41,32 @@ describe('compact file type filter', () => {
         onToggleFileCategory={vi.fn()}
       />
     )
-    expect(markup).toContain('>Implementation · Frontend</span>')
+    expect(markup).toContain('>2 filters applied</span>')
+    expect(markup).toContain('title="Implementation · Frontend"')
+  })
+
+  it('says one filter when a single hidden category leaves several shown', () => {
+    const markup = renderToStaticMarkup(
+      <SourceControlFileCategoryFilter
+        compact
+        presentFileCategories={['implementation', 'test', 'generated']}
+        hiddenFileCategories={new Set(['generated'])}
+        isCategoryFilterActive
+        onToggleFileCategory={vi.fn()}
+      />
+    )
+    expect(markup).toContain('>1 filter applied</span>')
+  })
+
+  it('counts filters in the full-width row too', () => {
+    const markup = renderToStaticMarkup(
+      <SourceControlFileCategoryFilter
+        presentFileCategories={['implementation', 'test', 'generated', 'documentation']}
+        hiddenFileCategories={new Set(['generated', 'documentation'])}
+        isCategoryFilterActive
+        onToggleFileCategory={vi.fn()}
+      />
+    )
+    expect(markup).toContain('>2 filters applied</span>')
   })
 })

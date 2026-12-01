@@ -1885,6 +1885,10 @@ or folder with "baseline" in it (`.steiger-baseline/`, `.noprim-baseline/`,
 share the hidden set with the file types (`SourceControlFileFilterKey`), so every list, count and
 quick open the type filter narrows narrows by area too.
 
+While filtering, the trigger names what is shown only when that is a single type or area; with more
+it reads "N filters applied" (N = hidden types and areas) so the header row doesn't overflow, and
+the full list moves to the tooltip.
+
 | File                                                      | What is ours                                       |
 | --------------------------------------------------------- | -------------------------------------------------- |
 | `source-control/listing/file-category.ts`                 | `lint-baseline`, the areas, and filtering by both. |

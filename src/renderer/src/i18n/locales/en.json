@@ -13186,6 +13186,8 @@
               "assets": "Assets",
               "allTypes": "All file types",
               "noTypes": "No file types",
+              "appliedSingular": "{{count}} filter applied",
+              "appliedPlural": "{{count}} filters applied",
               "triggerLabel": "Filter changed files by type",
               "menuLabel": "Show file types"
             },

@@ -84,6 +84,7 @@ export function WorktreeCardParentContent({
         worktree={worktree}
         workspaceStatuses={card.workspaceStatuses}
         labels={card.showLinearTitle ? linearIssue?.labelDetails : undefined}
+        tags={card.showTags ? worktree.tags : undefined}
       />
       <WorktreeCardLinearTitle
         enabled={card.showLinearTitle}

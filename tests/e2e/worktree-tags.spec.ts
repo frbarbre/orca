@@ -53,17 +53,41 @@ test.describe('worktree tags', () => {
     await newTag.fill('human')
     await newTag.press('Enter')
     await expect.poll(() => tagsOf(humanId)).toEqual(['human'])
+    const tagsMenu = orcaPage.getByTestId('worktree-tags-menu')
+    const generatedItem = tagsMenu.getByRole('menuitemcheckbox', { name: 'generated' })
+    await expect(tagsMenu.getByRole('menuitemcheckbox', { name: 'human' })).toBeChecked()
+    await generatedItem.click()
+    await expect.poll(() => tagsOf(humanId)).toEqual(['human', 'generated'])
+    await expect(generatedItem, 'the checkmark follows the click without reopening').toBeChecked()
+    await generatedItem.click()
+    await expect.poll(() => tagsOf(humanId)).toEqual(['human'])
+    await expect(generatedItem).not.toBeChecked()
     await newTag.press('Escape')
     await expect(orcaPage.getByTestId('worktree-tags-menu')).toBeHidden()
     await expect(orcaPage.getByRole('menuitem', { name: 'Tags' })).toBeHidden()
 
+    await orcaPage.evaluate(() => {
+      const state = window.__store?.getState()
+      const current = state?.worktreeCardProperties ?? []
+      if (!current.includes('tags')) {
+        state?.setWorktreeCardProperties([...current, 'tags'])
+      }
+    })
+    await expect(row(humanId).locator('[data-worktree-card-tag="human"]')).toBeVisible()
+    await expect(row(untaggedId).locator('[data-worktree-card-tag]')).toHaveCount(0)
+
     await orcaPage.getByRole('button', { name: 'Workspace options', exact: true }).click()
-    await orcaPage.getByRole('switch', { name: 'Show only workspaces tagged generated' }).click()
+    await orcaPage.getByRole('menuitem', { name: 'Show only tags' }).click()
+    const filterMenu = orcaPage.getByTestId('worktree-tag-filter-menu')
+    const generatedFilter = filterMenu.getByRole('menuitemcheckbox', { name: 'generated' })
+    await generatedFilter.click()
+    await expect(generatedFilter).toBeChecked()
     await expect(row(generatedId)).toBeVisible()
     await expect(row(humanId)).toBeHidden()
     await expect(row(untaggedId)).toBeHidden()
 
-    await orcaPage.getByRole('switch', { name: 'Show only workspaces tagged human' }).click()
+    await filterMenu.getByRole('menuitemcheckbox', { name: 'human' }).click()
+    await expect(generatedFilter, 'the submenu stays open across picks').toBeChecked()
     await expect(row(generatedId)).toBeVisible()
     await expect(row(humanId)).toBeVisible()
     await expect(row(untaggedId)).toBeHidden()

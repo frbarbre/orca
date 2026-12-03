@@ -51,6 +51,7 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
   const showPrAuthor = foundation.cardProps.includes('pr-author')
   const showStack = foundation.cardProps.includes('stack')
   const showWorkspaceStatus = foundation.cardProps.includes('workspace-status')
+  const showTags = foundation.cardProps.includes('tags')
   const workspaceStatuses = useAppStore((s) => s.workspaceStatuses)
   const prStack =
     review.prDisplay && 'stack' in review.prDisplay ? review.prDisplay.stack : undefined
@@ -186,6 +187,7 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
     showPrDiff,
     prDiff,
     showWorkspaceStatus,
+    showTags,
     workspaceStatuses,
     showJiraIssue,
     showPR,

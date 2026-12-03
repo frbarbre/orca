@@ -5770,8 +5770,7 @@
         "WorktreeTags": {
           "tags": "Tags",
           "newTag": "New tag…",
-          "showOnlyTags": "Show only tags",
-          "showOnlyTagAria": "Show only workspaces tagged {{value0}}"
+          "showOnlyTags": "Show only tags"
         },
         "sidebarHostOptions": {
           "3e102f111c": "All hosts",
@@ -5836,6 +5835,7 @@
           "prAuthor": "PR author",
           "stack": "Stack",
           "prDiff": "PR diff",
+          "tags": "Tags",
           "workspaceStatus": "Workspace status"
         },
         "SshTargetRow": {

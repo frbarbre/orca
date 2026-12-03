@@ -1,12 +1,18 @@
 import { Tag } from 'lucide-react'
+import {
+  DropdownMenuCheckboxItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger
+} from '@/components/ui/dropdown-menu'
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
 import { hasWorktreeTag } from '../../../../shared/worktree/worktree-tags'
-import { FilterToggleRow } from './FilterToggleRow'
 import { useKnownWorktreeTags } from './use-known-worktree-tags'
 import { toggleTag } from './worktree-tag-filter-actions'
+import { WorktreeTagDot } from './worktree-tag-dot'
 
-/** Fork: "Show only tags", rendered after the shared filter rows. */
+/** Fork: "Show only tags", a Card display-style submenu after the shared filter rows. */
 export function WorktreeTagFilterRows(): React.JSX.Element | null {
   const knownTags = useKnownWorktreeTags()
   const worktreeTagFilter = useAppStore((s) => s.worktreeTagFilter)
@@ -15,24 +21,29 @@ export function WorktreeTagFilterRows(): React.JSX.Element | null {
     return null
   }
   return (
-    <div data-testid="worktree-tag-filter-rows">
-      <div className="px-2 pt-1.5 pb-0.5 text-[11px] font-medium text-muted-foreground">
-        {translate('auto.components.sidebar.WorktreeTags.showOnlyTags', 'Show only tags')}
-      </div>
-      {knownTags.map((tag) => (
-        <FilterToggleRow
-          key={tag}
-          icon={<Tag className="size-3.5" />}
-          label={tag}
-          ariaLabel={translate(
-            'auto.components.sidebar.WorktreeTags.showOnlyTagAria',
-            'Show only workspaces tagged {{value0}}',
-            { value0: tag }
-          )}
-          checked={hasWorktreeTag(worktreeTagFilter, tag)}
-          onChange={() => setWorktreeTagFilter(toggleTag(worktreeTagFilter, tag))}
-        />
-      ))}
-    </div>
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger className="text-[12px] font-medium">
+        <Tag className="size-3.5 text-muted-foreground" />
+        <span className="flex flex-1 items-center justify-between gap-3">
+          {translate('auto.components.sidebar.WorktreeTags.showOnlyTags', 'Show only tags')}
+          {worktreeTagFilter.length > 0 ? (
+            <span className="text-muted-foreground">{worktreeTagFilter.length}</span>
+          ) : null}
+        </span>
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent className="w-56" data-testid="worktree-tag-filter-menu">
+        {knownTags.map((tag) => (
+          <DropdownMenuCheckboxItem
+            key={tag}
+            checked={hasWorktreeTag(worktreeTagFilter, tag)}
+            onCheckedChange={() => setWorktreeTagFilter(toggleTag(worktreeTagFilter, tag))}
+            onSelect={(event) => event.preventDefault()}
+          >
+            <WorktreeTagDot tag={tag} />
+            {tag}
+          </DropdownMenuCheckboxItem>
+        ))}
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
   )
 }

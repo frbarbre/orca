@@ -48,6 +48,8 @@ export type WorktreeCardProperty =
   | 'project'
   // Fork: the workspace's status lane, for groupings other than Status.
   | 'workspace-status'
+  // Fork: the worktree's tags as coloured chips.
+  | 'tags'
   | 'jira-issue'
   | 'pr'
   | 'automation'

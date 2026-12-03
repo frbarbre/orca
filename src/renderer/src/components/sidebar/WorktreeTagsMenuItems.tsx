@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { Tag } from 'lucide-react'
 import {
   DropdownMenuCheckboxItem,
@@ -17,6 +18,8 @@ import {
   worktreesTagState
 } from '../../../../shared/worktree/worktree-tags'
 import { useKnownWorktreeTags } from './use-known-worktree-tags'
+import { WorktreeTagDot } from './worktree-tag-dot'
+import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'
 
 function applyTagToggle(worktrees: readonly Worktree[], tag: string): void {
   const { updateWorktreeMeta } = useAppStore.getState()
@@ -31,6 +34,18 @@ export function WorktreeTagsMenuItems(props: {
 }): React.JSX.Element {
   const knownTags = useKnownWorktreeTags()
   const [draft, setDraft] = useState('')
+  // The menu's worktrees are a snapshot from when it opened; read tags live so checks follow clicks.
+  const liveTags = useAppStore(
+    useShallow((s) =>
+      props.worktrees.map(
+        (worktree) => findKnownWorktreeById(s, worktree.id, worktree.hostId)?.tags ?? worktree.tags
+      )
+    )
+  )
+  const worktrees = useMemo(
+    () => props.worktrees.map((worktree, index) => ({ ...worktree, tags: liveTags[index] })),
+    [props.worktrees, liveTags]
+  )
 
   const createTag = (): void => {
     const [tag] = normalizeWorktreeTags([draft])
@@ -40,7 +55,7 @@ export function WorktreeTagsMenuItems(props: {
     const state = useAppStore.getState()
     state.setWorktreeTags([...state.worktreeTags, tag])
     applyTagToggle(
-      props.worktrees.filter((worktree) => worktreesTagState([worktree], tag) === false),
+      worktrees.filter((worktree) => worktreesTagState([worktree], tag) === false),
       tag
     )
     setDraft('')
@@ -56,12 +71,13 @@ export function WorktreeTagsMenuItems(props: {
         {knownTags.map((tag) => (
           <DropdownMenuCheckboxItem
             key={tag}
-            checked={worktreesTagState(props.worktrees, tag)}
+            checked={worktreesTagState(worktrees, tag)}
             onSelect={(event) => {
               event.preventDefault()
-              applyTagToggle(props.worktrees, tag)
+              applyTagToggle(worktrees, tag)
             }}
           >
+            <WorktreeTagDot tag={tag} />
             {tag}
           </DropdownMenuCheckboxItem>
         ))}

@@ -60,6 +60,27 @@ export function planWorktreeTagToggle<W extends { tags?: readonly string[] }>(
     .map((worktree) => ({ worktree, tags: [...(worktree.tags ?? []), tag] }))
 }
 
+const TAG_COLORS = [
+  '#ef4444',
+  '#f97316',
+  '#eab308',
+  '#22c55e',
+  '#14b8a6',
+  '#06b6d4',
+  '#3b82f6',
+  '#8b5cf6',
+  '#d946ef',
+  '#ec4899'
+] as const
+
+export function worktreeTagColor(tag: string): string {
+  let hash = 0
+  for (const char of tag.toLowerCase()) {
+    hash = (hash * 31 + (char.codePointAt(0) ?? 0)) >>> 0
+  }
+  return TAG_COLORS[hash % TAG_COLORS.length] ?? TAG_COLORS[0]
+}
+
 export function collectKnownWorktreeTags(
   createdTags: readonly string[],
   worktrees: Iterable<{ tags?: readonly string[] }>

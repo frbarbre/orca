@@ -4,7 +4,8 @@ import {
   normalizeWorktreeTags,
   planWorktreeTagToggle,
   worktreeMatchesTagFilter,
-  worktreesTagState
+  worktreesTagState,
+  worktreeTagColor
 } from './worktree-tags'
 
 describe('normalizeWorktreeTags', () => {
@@ -58,6 +59,20 @@ describe('tagging several worktrees at once', () => {
       { worktree: tagged, tags: [] },
       { worktree: { id: 'c', tags: ['Generated', 'human'] }, tags: ['human'] }
     ])
+  })
+})
+
+describe('worktreeTagColor', () => {
+  it('gives a tag the same colour every time, whatever its case', () => {
+    expect(worktreeTagColor('Generated')).toBe(worktreeTagColor('generated'))
+    expect(worktreeTagColor('generated')).toMatch(/^#[0-9a-f]{6}$/)
+  })
+
+  it('spreads different tags across the palette', () => {
+    const colors = new Set(
+      ['generated', 'human', 'review', 'perf', 'bug', 'spike'].map(worktreeTagColor)
+    )
+    expect(colors.size).toBeGreaterThan(3)
   })
 })
 

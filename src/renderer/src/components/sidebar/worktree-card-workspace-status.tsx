@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import type { WorkspaceStatusDefinition, Worktree } from '../../../../shared/worktree/types'
 import type { LinearIssue } from '../../../../shared/linear/issue-types'
 import { getWorkspaceStatus, getWorkspaceStatusVisualMeta } from './workspace-status'
+import { WorktreeTagDot } from './worktree-tag-dot'
 
 const CHIP_CLASS =
   'inline-flex h-4 min-w-0 max-w-full items-center gap-0.5 rounded-[4px] border border-worktree-sidebar-border bg-worktree-sidebar-accent/55 px-0.5'
@@ -12,6 +13,7 @@ const CHIP_CLASS =
 const CHIP_LABEL_CLASS = 'min-w-0 truncate text-3xs leading-none text-muted-foreground'
 
 const NO_LABELS: NonNullable<LinearIssue['labelDetails']> = []
+const NO_TAGS: readonly string[] = []
 
 function WorkspaceStatusChip({
   worktree,
@@ -46,15 +48,17 @@ export function WorktreeCardWorkspaceStatus({
   worktree,
   workspaceStatuses,
   labels = NO_LABELS,
+  tags = NO_TAGS,
   className
 }: {
   enabled: boolean
   worktree: Pick<Worktree, 'workspaceStatus'>
   workspaceStatuses: readonly WorkspaceStatusDefinition[]
   labels?: NonNullable<LinearIssue['labelDetails']>
+  tags?: readonly string[]
   className?: string
 }): React.JSX.Element | null {
-  if (!enabled && labels.length === 0) {
+  if (!enabled && labels.length === 0 && tags.length === 0) {
     return null
   }
   return (
@@ -70,6 +74,12 @@ export function WorktreeCardWorkspaceStatus({
             data-linear-label-color=""
           />
           <span className={CHIP_LABEL_CLASS}>{label.name}</span>
+        </span>
+      ))}
+      {tags.map((tag) => (
+        <span key={tag} className={CHIP_CLASS} data-worktree-card-tag={tag}>
+          <WorktreeTagDot tag={tag} className="mx-0.5" />
+          <span className={CHIP_LABEL_CLASS}>{tag}</span>
         </span>
       ))}
     </div>

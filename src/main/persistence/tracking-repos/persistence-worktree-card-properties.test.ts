@@ -146,6 +146,7 @@ describe('Store', () => {
       'linear-issue',
       'jira-issue',
       'pr',
+      'tags',
       'automation',
       'cli',
       'comment',

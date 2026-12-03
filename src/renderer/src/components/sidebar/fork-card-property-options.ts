@@ -31,6 +31,15 @@ const FORK_CARD_DISPLAY_OPTIONS: { after: WorktreeCardProperty; option: CardDisp
   {
     after: 'jira-issue',
     option: {
+      id: 'tags',
+      get label() {
+        return translate('auto.components.sidebar.SidebarWorkspaceOptionsMenu.tags', 'Tags')
+      }
+    }
+  },
+  {
+    after: 'jira-issue',
+    option: {
       id: 'pr-author',
       get label() {
         return translate(

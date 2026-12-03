@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { cloneDefaultWorkspaceStatuses } from '../../../../shared/workspace-statuses'
 import { WorktreeCardWorkspaceStatus } from './worktree-card-workspace-status'
+import { worktreeTagColor } from '../../../../shared/worktree/worktree-tags'
 
 const statuses = cloneDefaultWorkspaceStatuses()
 
@@ -62,5 +63,24 @@ describe('WorktreeCardWorkspaceStatus', () => {
     expect(
       chips[0]?.querySelector<HTMLElement>('[data-linear-label-color]')?.style.backgroundColor
     ).toBe('#d946ef')
+  })
+
+  it("shows the worktree's tags as chips in each tag's colour", () => {
+    const { container } = render(
+      <TooltipProvider>
+        <WorktreeCardWorkspaceStatus
+          enabled={false}
+          worktree={{ workspaceStatus: statuses[1].id }}
+          workspaceStatuses={statuses}
+          tags={['generated', 'Human']}
+        />
+      </TooltipProvider>
+    )
+
+    const chips = [...container.querySelectorAll<HTMLElement>('[data-worktree-card-tag]')]
+    expect(chips.map((chip) => chip.textContent)).toEqual(['generated', 'Human'])
+    expect(
+      chips[1]?.querySelector<HTMLElement>('[data-worktree-tag-color]')?.style.backgroundColor
+    ).toBe(worktreeTagColor('Human'))
   })
 })

@@ -2321,8 +2321,9 @@ Control settings (global, not per-project) filled in, and launches the review in
 ### 94. Worktree tags and "Show only tags"
 
 A worktree can carry free-form tags (`generated`, `human`, …) so a long sidebar can be narrowed to a
-few kinds at a time. It is a filter, not grouping: Workspace options → Filters lists every known tag
-as a switch, and switching on one or more shows only worktrees carrying any of them.
+few kinds at a time. It is a filter, not grouping: Workspace options → Filters → Show only tags is a
+Card display-style submenu with every known tag; checking one or more shows only worktrees carrying
+any of them.
 
 - Tags live on the worktree's metadata (`WorktreeMeta.tags`, passed through `mergeWorktree`);
   `src/shared/worktree/worktree-tags.ts` normalises them (trimmed, case-insensitive unique) and holds
@@ -2337,6 +2338,13 @@ as a switch, and switching on one or more shows only worktrees carrying any of t
 - A worktree refresh that started before a tag edit would put the old tags back, and nothing
   refetches after a local meta write, so `preserve-concurrent-tags.ts` keeps the newer tags the
   way upstream's `preserveConcurrentManualOrder` keeps a drag (`fetched-worktree-merge.ts`).
+- Each tag gets a colour from its name (`worktreeTagColor`, case-insensitive), so it reads the same
+  everywhere without a setting. The card shows tags as coloured-dot chips beside the workspace
+  status and Linear labels (`worktree-card-workspace-status.tsx`) under the `tags` card property
+  (Card display → Tags; on by default for new profiles only). The submenu and filter rows show the
+  same dot (`worktree-tag-dot.tsx`).
+- The Tags submenu reads each worktree's tags live from the store: the context menu's worktrees are
+  a snapshot from when it opened, so checkmarks otherwise only moved after reopening.
 - CLI: `orca worktree create --tag <name>` (repeatable) and `orca worktree set --tag <name>…`
   (replaces) or `--clear-tags`. `worktree.create` applies tags after creating, through
   `updateManagedWorktreeMeta` (`worktree-create-tags.ts`). The `worktree.prefetchCreateBase` method

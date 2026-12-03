@@ -33,7 +33,7 @@ import { WORKTREE_PROVISIONED_ROOT_METHOD } from './worktree-provisioned-root-me
 import { readsWorktreeRemovalMarker } from '../worktree-removal-marker-projection'
 import { queueWorkspaceDelete } from '../../workspaces/workspace-lifecycle-commands'
 import { WORKTREE_SLEEP_METHOD } from './worktree-sleep-method'
-import { applyCreatedWorktreeTags } from './worktree-create-tags'
+import { applyCreatedWorktreeTags, rememberWorktreeTags } from './worktree-create-tags'
 
 export const WORKTREE_METHODS = [
   ...WORKTREE_CATALOG_METHODS,
@@ -186,6 +186,7 @@ export const WORKTREE_METHODS = [
               }
             : undefined
       })
+      rememberWorktreeTags(runtime, params.tags)
       const warning = getWorkspaceStatusWarning(
         params.workspaceStatus,
         () => runtime.getUIState().workspaceStatuses

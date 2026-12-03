@@ -19,6 +19,7 @@ import { selectSidebarFilterState, sidebarWorkspaceRowFilters } from './sidebar-
 import SidebarRepositoryFilterSection from './SidebarRepositoryFilterSection'
 import { WorkspaceFilterOptionRow } from './workspace-filter-option-row'
 import { TemporaryCheckoutFilterRow } from './temporary-checkout-filter-row'
+import { WorktreeTagFilterRows } from './worktree-tag-filter-rows'
 import {
   getSidebarHostVisibilityLabel,
   shouldShowHostScopeControls,
@@ -49,13 +50,16 @@ export function useWorkspaceOptionsFilterBadge(): {
   const filterState = useAppStore(useShallow(selectSidebarFilterState))
   const repos = useAppStore((s) => s.repos)
   const hideTemporaryCheckoutWorkspaces = useAppStore((s) => s.hideTemporaryCheckoutWorkspaces)
+  const hasTagFilter = useAppStore((s) => s.worktreeTagFilter.length > 0)
   const activeFilterCount = useMemo(
     () =>
       countActiveWorkspaceFilters(
         sidebarWorkspaceRowFilters(filterState),
         repos.map((repo) => repo.id)
-      ) + (hideTemporaryCheckoutWorkspaces ? 1 : 0),
-    [filterState, repos, hideTemporaryCheckoutWorkspaces]
+      ) +
+      (hideTemporaryCheckoutWorkspaces ? 1 : 0) +
+      (hasTagFilter ? 1 : 0),
+    [filterState, repos, hideTemporaryCheckoutWorkspaces, hasTagFilter]
   )
   return {
     hasAnyFilter: activeFilterCount > 0,
@@ -316,7 +320,12 @@ export function WorkspaceOptionsMenuItems({
               />
             )
           })}
-          {section === 'filters' && <TemporaryCheckoutFilterRow />}
+          {section === 'filters' && (
+            <>
+              <TemporaryCheckoutFilterRow />
+              <WorktreeTagFilterRows />
+            </>
+          )}
         </Fragment>
       ))}
     </>

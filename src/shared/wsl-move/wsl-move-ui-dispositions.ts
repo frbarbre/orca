@@ -99,6 +99,8 @@ export const UI_STATE_GLOBAL_FIELDS = [
   'hideCliCreatedWorkspaces',
   'hideDetachedHeadWorkspaces',
   'hideTemporaryCheckoutWorkspaces',
+  'worktreeTags',
+  'worktreeTagFilter',
   'hideWorkspacesFromOtherDevices',
   'alwaysShowDefaultBranchWorkspace',
   'agentsHideWorkspacesFromOtherDevices',

@@ -64,6 +64,7 @@ import {
 } from './ui-slice-hydration-sanitizers'
 import { hydrateAgentReadState, sanitizeTaskResumeState } from './ui-slice-hydration-values'
 import { hydrateStatusBarItems } from './ui-slice-hydration-status-bar-items'
+import { normalizeWorktreeTags } from '../../../../../shared/worktree/worktree-tags'
 
 const MAX_LEFT_SIDEBAR_WIDTH = 500
 const MAX_RIGHT_SIDEBAR_WIDTH = 4000
@@ -141,6 +142,8 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
           hideCliCreatedWorkspaces: ui.hideCliCreatedWorkspaces === true,
           hideDetachedHeadWorkspaces: ui.hideDetachedHeadWorkspaces === true,
           hideTemporaryCheckoutWorkspaces: ui.hideTemporaryCheckoutWorkspaces === true,
+          worktreeTags: normalizeWorktreeTags(ui.worktreeTags),
+          worktreeTagFilter: normalizeWorktreeTags(ui.worktreeTagFilter),
           hideWorkspacesFromOtherDevices: ui.hideWorkspacesFromOtherDevices === true,
           // Why !== false: profiles written before #8873 have no key, and they are
           // precisely the ones showing the bug, so absence must mean "exempt".

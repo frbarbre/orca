@@ -74,6 +74,7 @@ export function useVisibleSidebarWorktrees(args: {
     workspaceHostScope
   } = filterState
   const hideTemporaryCheckoutWorkspaces = useAppStore((s) => s.hideTemporaryCheckoutWorkspaces)
+  const worktreeTagFilter = useAppStore((s) => s.worktreeTagFilter)
   const worktreesByRepo = useAppStore((s) => selectWorktreesByRepo(s))
   const agentStatusEpoch = useAppStore((s) => (!showSleepingWorkspaces ? s.agentStatusEpoch : 0))
   // Opt-out lists must skip the clock so they cannot evict the sample shared by live lists.
@@ -137,6 +138,7 @@ export function useVisibleSidebarWorktrees(args: {
       hideCliCreatedWorkspaces,
       hideDetachedHeadWorkspaces,
       hideTemporaryCheckoutWorkspaces,
+      worktreeTagFilter,
       hideWorkspacesFromOtherDevices,
       pairedDeviceIdsByEnvironment,
       alwaysShowDefaultBranchWorkspace,
@@ -163,6 +165,7 @@ export function useVisibleSidebarWorktrees(args: {
     hideCliCreatedWorkspaces,
     hideDetachedHeadWorkspaces,
     hideTemporaryCheckoutWorkspaces,
+    worktreeTagFilter,
     hideWorkspacesFromOtherDevices,
     alwaysShowDefaultBranchWorkspace,
     workspaceHostScope,

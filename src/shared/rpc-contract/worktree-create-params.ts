@@ -18,6 +18,7 @@ import {
   CliWorkspaceProvenanceRequest,
   OptionalExecutionHostId,
   OptionalTuiAgent,
+  OptionalWorktreeTags,
   assertLinkedWorkItemSourceContextMatch
 } from './worktree-params'
 
@@ -60,6 +61,7 @@ export const WorktreeCreate = z
       })
       .optional(),
     workspaceStatus: OptionalString,
+    tags: OptionalWorktreeTags,
     manualOrder: OptionalFiniteNumber,
     // Why: the client's "Nest Workspaces" choice; absent (older clients) keeps the host's own setting.
     nestWorkspaces: z.boolean().optional(),

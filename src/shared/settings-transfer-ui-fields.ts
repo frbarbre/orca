@@ -36,6 +36,8 @@ export const UI_STATE_EXPORT: Record<keyof PersistedUIState, boolean> = {
   hideCliCreatedWorkspaces: true,
   hideDetachedHeadWorkspaces: true,
   hideTemporaryCheckoutWorkspaces: true,
+  worktreeTags: true,
+  worktreeTagFilter: true,
   hideWorkspacesFromOtherDevices: true,
   alwaysShowDefaultBranchWorkspace: true,
   _explorerDisplayRootMigrated: false,

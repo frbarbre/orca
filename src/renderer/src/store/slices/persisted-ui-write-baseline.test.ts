@@ -29,6 +29,8 @@ function makeBaseline(overrides: Partial<PersistedUIWriteBaseline> = {}): Persis
     hideCliCreatedWorkspaces: false,
     hideDetachedHeadWorkspaces: false,
     hideTemporaryCheckoutWorkspaces: false,
+    worktreeTags: [],
+    worktreeTagFilter: [],
     hideWorkspacesFromOtherDevices: false,
     alwaysShowDefaultBranchWorkspace: true,
     explorerDisplayRootByWorktree: {},

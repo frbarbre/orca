@@ -36,6 +36,7 @@ import {
   rememberAuthoritativelyRemovedWorktrees
 } from './authoritative-worktree-removal-memory'
 import type { FencedWorktreeMergeArgs } from './worktree-slice-types'
+import { preserveConcurrentTags } from './preserve-concurrent-tags'
 
 export function preserveConcurrentManualOrder<T extends Worktree>(
   incoming: readonly T[],
@@ -175,18 +176,25 @@ export function mergeFetchedWorktrees(
     decision.outcome = 'applied'
     const matchOptions = worktreeHostMatchOptions(s, args.repoId, args.hostId)
     const currentWorktrees = s.worktreesByRepo[args.repoId]
+    const matchesRefreshHost = (worktree: Worktree) =>
+      worktreeMatchesHost(worktree, args.hostId, matchOptions)
     const refreshResult = {
       ...args.refresh.result,
-      worktrees: preserveConcurrentDisplayName(
-        preserveConcurrentManualOrder(
-          args.refresh.result.worktrees,
+      worktrees: preserveConcurrentTags(
+        preserveConcurrentDisplayName(
+          preserveConcurrentManualOrder(
+            args.refresh.result.worktrees,
+            args.requestStartedWorktrees,
+            currentWorktrees,
+            matchesRefreshHost
+          ),
           args.requestStartedWorktrees,
           currentWorktrees,
-          (worktree) => worktreeMatchesHost(worktree, args.hostId, matchOptions)
+          matchesRefreshHost
         ),
         args.requestStartedWorktrees,
         currentWorktrees,
-        (worktree) => worktreeMatchesHost(worktree, args.hostId, matchOptions)
+        matchesRefreshHost
       )
     }
     let incoming = toVisibleWorktrees(refreshResult, args.hostId, args.setup)

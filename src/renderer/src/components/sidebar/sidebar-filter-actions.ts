@@ -73,7 +73,15 @@ export type SidebarFilterSetters = Pick<
   | 'setVisibleWorkspaceHostIds'
 > &
   // Fork: "Hide temporary checkouts" sits outside the shared filters, so it rides on the store.
-  Partial<Pick<AppState, 'hideTemporaryCheckoutWorkspaces' | 'setHideTemporaryCheckoutWorkspaces'>>
+  Partial<
+    Pick<
+      AppState,
+      | 'hideTemporaryCheckoutWorkspaces'
+      | 'setHideTemporaryCheckoutWorkspaces'
+      | 'worktreeTagFilter'
+      | 'setWorktreeTagFilter'
+    >
+  >
 
 /** How each shared filter returns to its default; a new filter fails to compile until listed. */
 const RESET_SIDEBAR_FILTER: Record<
@@ -111,5 +119,8 @@ export function clearSidebarFilters(state: SidebarFilterState, store: SidebarFil
   }
   if (store.hideTemporaryCheckoutWorkspaces) {
     store.setHideTemporaryCheckoutWorkspaces?.(false)
+  }
+  if (store.worktreeTagFilter?.length) {
+    store.setWorktreeTagFilter?.([])
   }
 }

@@ -62,6 +62,10 @@ export type UISlicePreferences = {
   hideTemporaryCheckoutWorkspaces: boolean
   setHideDetachedHeadWorkspaces: (v: boolean) => void
   setHideTemporaryCheckoutWorkspaces: (v: boolean) => void
+  worktreeTags: string[]
+  setWorktreeTags: (tags: readonly string[]) => void
+  worktreeTagFilter: string[]
+  setWorktreeTagFilter: (tags: readonly string[]) => void
   hideWorkspacesFromOtherDevices: boolean
   setHideWorkspacesFromOtherDevices: (v: boolean) => void
   alwaysShowDefaultBranchWorkspace: boolean

@@ -9,6 +9,7 @@ import { selectVisibleSidebarWorktrees } from '../../../../shared/sidebar-list/v
 import { buildDesktopWorkspaceRowFactReader } from './desktop-workspace-row-facts'
 import { sidebarWorkspaceRowFilters } from './sidebar-filter-actions'
 import { isTemporaryCheckoutWorkspace } from './temporary-checkout-workspace'
+import { worktreeMatchesTagFilter } from '../../../../shared/worktree/worktree-tags'
 import { getLineageAncestorIndex, getSortedWorktreeRankIndex } from './visible-worktree-indexes'
 
 // Separate store binding avoids attention-slice import cycles; shared builders retain the filter rules.
@@ -26,6 +27,7 @@ export type VisibleWorktreeOptions = {
   hideCliCreatedWorkspaces: boolean
   hideDetachedHeadWorkspaces: boolean
   hideTemporaryCheckoutWorkspaces?: boolean
+  worktreeTagFilter?: readonly string[]
   hideWorkspacesFromOtherDevices: boolean
   pairedDeviceIdsByEnvironment: ReadonlyMap<string, string>
   alwaysShowDefaultBranchWorkspace?: boolean
@@ -51,6 +53,10 @@ export function computeVisibleWorktrees(
   let rows: Worktree[] = getIndexedAllWorktrees(worktreesByRepo)
   if (opts.hideTemporaryCheckoutWorkspaces) {
     rows = rows.filter((w) => !isTemporaryCheckoutWorkspace(w))
+  }
+  const tagFilter = opts.worktreeTagFilter ?? []
+  if (tagFilter.length > 0) {
+    rows = rows.filter((w) => worktreeMatchesTagFilter(w, tagFilter))
   }
   const rankByKey = getSortedWorktreeRankIndex(sortedKeys)
   const keyOf = opts.sortedByHostIdentity

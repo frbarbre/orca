@@ -5767,6 +5767,12 @@
           "otherClientsAria": "Hide workspaces created from other Orca clients on shared remote servers",
           "temporaryCheckouts": "Hide temporary checkouts"
         },
+        "WorktreeTags": {
+          "tags": "Tags",
+          "newTag": "New tag…",
+          "showOnlyTags": "Show only tags",
+          "showOnlyTagAria": "Show only workspaces tagged {{value0}}"
+        },
         "sidebarHostOptions": {
           "3e102f111c": "All hosts",
           "visibleHostsCount": "{{value0}} hosts"

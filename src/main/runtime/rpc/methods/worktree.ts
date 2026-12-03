@@ -15,10 +15,8 @@ import { buildManagedWorktreeCreateArgs, worktreeCreateRepoSelector } from './wo
 import { resolvePairedCallerHostId } from './paired-caller-host-id'
 import { resolveRuntimeNavigationTarget } from '../../../../shared/runtime-navigation'
 import { resolveRpcWorkspaceCreatorProvenance } from '../workspace-creator-context'
-import {
-  WorktreeCreate,
-  WorktreePrefetchCreateBase
-} from '../../../../shared/rpc-contract/worktree-create-params'
+import { WorktreeCreate } from '../../../../shared/rpc-contract/worktree-create-params'
+import { WORKTREE_PREFETCH_CREATE_BASE_METHOD } from './worktree-prefetch-create-base-method'
 import {
   WorktreeActivate,
   WorktreeForceDeleteBranch,
@@ -35,6 +33,7 @@ import { WORKTREE_PROVISIONED_ROOT_METHOD } from './worktree-provisioned-root-me
 import { readsWorktreeRemovalMarker } from '../worktree-removal-marker-projection'
 import { queueWorkspaceDelete } from '../../workspaces/workspace-lifecycle-commands'
 import { WORKTREE_SLEEP_METHOD } from './worktree-sleep-method'
+import { applyCreatedWorktreeTags } from './worktree-create-tags'
 
 export const WORKTREE_METHODS = [
   ...WORKTREE_CATALOG_METHODS,
@@ -101,7 +100,7 @@ export const WORKTREE_METHODS = [
         })
         // Reserve provenance before create for recovery, but release failed reservations so retry is safe.
         try {
-          const result = await createWorktreeWithStartupAgent(
+          const created = await createWorktreeWithStartupAgent(
             runtime,
             buildManagedWorktreeCreateArgs(
               params,
@@ -116,6 +115,7 @@ export const WORKTREE_METHODS = [
               context
             )
           )
+          const result = await applyCreatedWorktreeTags(runtime, created, params.tags)
           finishAutomationWorkspaceProvenanceRequest(params.automationProvenanceRequest)
           // Create notification already bumped generation; stamp the catalog containing the new worktree.
           const stamped = { ...result, catalogVersion: getLocalWorktreeCatalogVersion(repo.id) }
@@ -130,18 +130,7 @@ export const WORKTREE_METHODS = [
       })
   }),
   WORKTREE_PROVISIONED_ROOT_METHOD,
-  defineMethod({
-    name: 'worktree.prefetchCreateBase',
-    permission: 'workspace',
-    params: WorktreePrefetchCreateBase,
-    handler: async (params, { runtime }) => {
-      await runtime.prefetchManagedWorktreeCreateBase({
-        repoSelector: params.repo,
-        baseBranch: params.baseBranch
-      })
-      return null
-    }
-  }),
+  WORKTREE_PREFETCH_CREATE_BASE_METHOD,
   defineMethod({
     name: 'worktree.set',
     permission: 'workspace',
@@ -185,6 +174,7 @@ export const WORKTREE_METHODS = [
         sparsePresetId: params.sparsePresetId,
         baseRef: params.baseRef,
         workspaceStatus: params.workspaceStatus,
+        tags: params.tags,
         pushTarget: params.pushTarget,
         diffComments: params.diffComments,
         mobileDiffReview: params.mobileDiffReview,

@@ -2318,6 +2318,30 @@ Control settings (global, not per-project) filled in, and launches the review in
 - A skill folder is only written when absent or marked `.orca-generated`, so a folder of the same
   name that you made yourself is left alone.
 
+### 94. Worktree tags and "Show only tags"
+
+A worktree can carry free-form tags (`generated`, `human`, …) so a long sidebar can be narrowed to a
+few kinds at a time. It is a filter, not grouping: Workspace options → Filters lists every known tag
+as a switch, and switching on one or more shows only worktrees carrying any of them.
+
+- Tags live on the worktree's metadata (`WorktreeMeta.tags`, passed through `mergeWorktree`);
+  `src/shared/worktree/worktree-tags.ts` normalises them (trimmed, case-insensitive unique) and holds
+  the match and toggle rules.
+- Right-click → Tags (`WorktreeTagsMenuItems.tsx`) toggles a tag on every selected worktree and has a
+  "New tag…" field. Tags made there are kept in the persisted UI field `worktreeTags`, so they stay
+  listed after the last worktree drops them; the known list is those plus every tag in use.
+- The filter is the persisted UI field `worktreeTagFilter`, threaded beside
+  `hideTemporaryCheckoutWorkspaces` (section 9) everywhere that flag goes, and applied in
+  `compute-visible-worktrees.ts`. Clear filters and revealing a hidden worktree both lift it
+  (`worktree-tag-filter-actions.ts`). Folder workspaces and the phone do not get tags.
+- A worktree refresh that started before a tag edit would put the old tags back, and nothing
+  refetches after a local meta write, so `preserve-concurrent-tags.ts` keeps the newer tags the
+  way upstream's `preserveConcurrentManualOrder` keeps a drag (`fetched-worktree-merge.ts`).
+- CLI: `orca worktree create --tag <name>` (repeatable) and `orca worktree set --tag <name>…`
+  (replaces) or `--clear-tags`. `worktree.create` applies tags after creating, through
+  `updateManagedWorktreeMeta` (`worktree-create-tags.ts`). The `worktree.prefetchCreateBase` method
+  moved to its own file to keep `rpc/methods/worktree.ts` under the line cap.
+
 ## Verify
 
 Verify runs on GitHub, not locally: `fork-verify.yml` runs it on every pull request against `main`,

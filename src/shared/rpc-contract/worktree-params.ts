@@ -15,6 +15,12 @@ import { WorkspaceAttachmentsSchema } from '../workspace-attachment-schema'
 import { DiffCommentSchema, MobileDiffReviewSchema } from '../diff-comment-schema'
 import { TaskSourceContextSchema } from '../task-source-context-schema'
 import { isWorkspaceLinkedItemSourceContextMatch } from '../workspace-linked-item-source-context'
+import { normalizeWorktreeTags } from '../worktree/worktree-tags'
+
+export const OptionalWorktreeTags = z
+  .array(z.string())
+  .transform((tags) => normalizeWorktreeTags(tags))
+  .optional()
 
 export const OptionalExecutionHostId = z
   .string()
@@ -151,6 +157,7 @@ export const WorktreeSet = WorktreeSelector.extend({
   sparsePresetId: OptionalString,
   baseRef: OptionalString,
   workspaceStatus: OptionalString,
+  tags: OptionalWorktreeTags,
   pushTarget: z
     .object({
       remoteName: z.string(),

@@ -41,6 +41,7 @@ import {
   getWorktreeIdsWithStructuredChat
 } from '../../visible-worktree-activity-inputs'
 import { revealTemporaryCheckout } from '../../temporary-checkout-reveal'
+import { revealWorktreeTagFilter } from '../../worktree-tag-filter-actions'
 import { selectFolderWorkspaces } from '@/store/workspace-record-selectors'
 
 export type SidebarWorktreeFilters = ReturnType<typeof useSidebarWorktreeFilters>
@@ -149,6 +150,7 @@ function getRevealTargetHostId(state: AppState, worktree: Worktree, repo: Repo |
 export function useSidebarWorktreeFilters() {
   const filterState = useAppStore(useShallow(selectSidebarFilterState))
   const hideTemporaryCheckoutWorkspaces = useAppStore((s) => s.hideTemporaryCheckoutWorkspaces)
+  const hasTagFilter = useAppStore((s) => s.worktreeTagFilter.length > 0)
 
   const revealWorkspaceFilters = useCallback((worktree: Worktree) => {
     const state = useAppStore.getState()
@@ -163,6 +165,7 @@ export function useSidebarWorktreeFilters() {
       REVEAL_WORKSPACE[key](context)
     }
     revealTemporaryCheckout(state, worktree)
+    revealWorktreeTagFilter(state, worktree)
   }, [])
 
   const clearFilters = useCallback(
@@ -172,7 +175,8 @@ export function useSidebarWorktreeFilters() {
 
   return {
     filterState,
-    hasFilters: sidebarHasActiveFilters(filterState) || hideTemporaryCheckoutWorkspaces,
+    hasFilters:
+      sidebarHasActiveFilters(filterState) || hideTemporaryCheckoutWorkspaces || hasTagFilter,
     clearFilters,
     revealWorkspaceFilters
   }

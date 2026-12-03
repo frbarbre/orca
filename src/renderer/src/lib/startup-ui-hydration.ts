@@ -55,6 +55,8 @@ export function getStartupErrorFallbackUI(uiHydrated: boolean): PersistedUIState
     hideCliCreatedWorkspaces: false,
     hideDetachedHeadWorkspaces: false,
     hideTemporaryCheckoutWorkspaces: false,
+    worktreeTags: [],
+    worktreeTagFilter: [],
     alwaysShowDefaultBranchWorkspace: true,
     hideAutomationGeneratedWorkspaces: false,
     filterRepoIds: [],

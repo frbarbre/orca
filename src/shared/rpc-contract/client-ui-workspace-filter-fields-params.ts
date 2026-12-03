@@ -6,6 +6,8 @@ export const ClientUiWorkspaceFilterFields = {
   hideCliCreatedWorkspaces: z.boolean().optional(),
   hideDetachedHeadWorkspaces: z.boolean().optional(),
   hideTemporaryCheckoutWorkspaces: z.boolean().optional(),
+  worktreeTags: z.array(z.string()).optional(),
+  worktreeTagFilter: z.array(z.string()).optional(),
   hideWorkspacesFromOtherDevices: z.boolean().optional(),
   alwaysShowDefaultBranchWorkspace: z.boolean().optional(),
   filterRepoIds: z.array(z.string()).optional()

@@ -143,6 +143,7 @@ export function usePersistedUIWriter(): void {
       hideTemporaryCheckoutWorkspaces: s.hideTemporaryCheckoutWorkspaces,
       worktreeTags: s.worktreeTags,
       worktreeTagFilter: s.worktreeTagFilter,
+      worktreeTagColors: s.worktreeTagColors,
       hideWorkspacesFromOtherDevices: s.hideWorkspacesFromOtherDevices,
       alwaysShowDefaultBranchWorkspace: s.alwaysShowDefaultBranchWorkspace,
       explorerDisplayRootByWorktree: s.explorerDisplayRootByWorktree,

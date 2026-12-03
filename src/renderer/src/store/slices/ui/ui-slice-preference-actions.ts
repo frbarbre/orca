@@ -36,7 +36,10 @@ import {
   WORKSPACE_BOARD_COLUMN_WIDTH_DEFAULT
 } from '../../../../../shared/workspace-statuses'
 import { createHostWorkspaceStatusActions } from './ui-slice-host-workspace-statuses'
-import { normalizeWorktreeTags } from '../../../../../shared/worktree/worktree-tags'
+import {
+  normalizeWorktreeTagColors,
+  normalizeWorktreeTags
+} from '../../../../../shared/worktree/worktree-tags'
 
 /** Builds preference defaults and setters for the UI slice, leaving durable writes to the persistence layer. */
 export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
@@ -112,6 +115,9 @@ export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Par
     setWorktreeTags: (tags) => set({ worktreeTags: normalizeWorktreeTags(tags) }),
     worktreeTagFilter: [],
     setWorktreeTagFilter: (tags) => set({ worktreeTagFilter: normalizeWorktreeTags(tags) }),
+    worktreeTagColors: {},
+    setWorktreeTagColors: (colors) =>
+      set({ worktreeTagColors: normalizeWorktreeTagColors(colors) }),
     hideWorkspacesFromOtherDevices: false,
     setHideWorkspacesFromOtherDevices: (v) => set({ hideWorkspacesFromOtherDevices: v }),
     alwaysShowDefaultBranchWorkspace: true,

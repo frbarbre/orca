@@ -1014,5 +1014,9 @@
       "resumed_one": "{{count}} agent session resumed.",
       "resumed_other": "{{count}} agent sessions resumed."
     }
+  },
+  "worktreeTagSettings": {
+    "usage_one": "{{count}} workspace",
+    "usage_other": "{{count}} workspaces"
   }
 }

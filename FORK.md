@@ -2339,7 +2339,7 @@ any of them.
   refetches after a local meta write, so `preserve-concurrent-tags.ts` keeps the newer tags the
   way upstream's `preserveConcurrentManualOrder` keeps a drag (`fetched-worktree-merge.ts`).
 - Each tag gets a colour from its name (`worktreeTagColor`, case-insensitive), so it reads the same
-  everywhere without a setting. The card shows tags as coloured-dot chips beside the workspace
+  everywhere until one is chosen in Settings → Tags. The card shows tags as coloured-dot chips beside the workspace
   status and Linear labels (`worktree-card-workspace-status.tsx`) under the `tags` card property
   (Card display → Tags; on by default for new profiles only). The submenu and filter rows show the
   same dot (`worktree-tag-dot.tsx`).
@@ -2349,6 +2349,12 @@ any of them.
   (replaces) or `--clear-tags`. `worktree.create` applies tags after creating, through
   `updateManagedWorktreeMeta` (`worktree-create-tags.ts`). The `worktree.prefetchCreateBase` method
   moved to its own file to keep `rpc/methods/worktree.ts` under the line cap.
+- Settings → Tags (`WorktreeTagsPane.tsx`, nav target `worktree-tags`; the Tags submenu's "Manage
+  tags…" opens it) lists every known tag with its workspace count. Rename rewrites the tag on every
+  worktree carrying it (merging into a tag it already has), in `worktreeTags`, the filter and the
+  colour map; Delete drops it from all of them (`worktree-tag-management.ts`). A chosen colour lives
+  in the persisted UI field `worktreeTagColors` (lower-case tag → palette hex, threaded beside
+  `worktreeTags`) and wins over the name colour (`resolveWorktreeTagColor`).
 
 ## Verify
 

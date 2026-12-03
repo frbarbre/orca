@@ -10,6 +10,7 @@ import { getMobileEmulatorSearchEntries } from '@/components/settings/mobile-emu
 import { getQuickCommandsPaneSearchEntries } from '@/components/settings/quick-commands-search'
 import { getShareSkillsSettingsSearchEntries } from '@/components/settings/share-skills-settings-search'
 import { getTasksPaneSearchEntries } from '@/components/settings/tasks-search'
+import { getWorktreeTagsSearchEntries } from '@/components/settings/worktree-tags-search'
 import { translate } from '@/i18n/i18n'
 import type { SettingsNavSection } from '@/lib/settings-navigation-types'
 import {
@@ -24,7 +25,8 @@ import {
   PanelsTopLeft,
   Play,
   SquareTerminal,
-  TabletSmartphone
+  TabletSmartphone,
+  Tag
 } from 'lucide-react'
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 
@@ -117,6 +119,17 @@ export function buildWorkflowSettingsSections(
       ),
       icon: Braces,
       searchEntries: getLanguageServersSearchEntries(),
+      group: 'workflows'
+    },
+    {
+      id: 'worktree-tags',
+      title: translate('worktreeTagSettings.title', 'Tags'),
+      description: translate(
+        'worktreeTagSettings.description',
+        'Rename, recolour and delete the tags you put on workspaces.'
+      ),
+      icon: Tag,
+      searchEntries: getWorktreeTagsSearchEntries(),
       group: 'workflows'
     },
     {

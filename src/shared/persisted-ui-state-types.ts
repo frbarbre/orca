@@ -85,6 +85,8 @@ export type PersistedUIState = {
   /** Tags made on their own, kept even while no worktree carries them. */
   worktreeTags?: string[]
   worktreeTagFilter?: string[]
+  /** Chosen tag colours keyed by lower-case tag; a tag without one takes its name colour. */
+  worktreeTagColors?: Record<string, string>
   /** Hide workspaces with known provenance from another paired device or the host UI. */
   hideWorkspacesFromOtherDevices?: boolean
   /** Keep each project's main workspace out of the "Hide sleeping" sweep. Absent means on (#8873). */

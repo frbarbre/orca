@@ -28,6 +28,7 @@ import {
   renderLanguageServersSettingsSection,
   renderTasksSettingsSection
 } from './settings-git-task-section-renderers'
+import { renderWorktreeTagsSettingsSection } from './settings-worktree-tags-section-renderer'
 import {
   renderBrowserSettingsSection,
   renderFloatingWorkspaceSettingsSection,
@@ -146,6 +147,7 @@ export function renderSettingsPage(context: SettingsRenderContext): React.JSX.El
                   {renderSessionHistorySettingsSection(context)}
                   {renderGitSettingsSection(context)}
                   {renderLanguageServersSettingsSection(context)}
+                  {renderWorktreeTagsSettingsSection(context)}
                   {renderTasksSettingsSection(context)}
                   {renderTerminalSettingsSection(context)}
                   {renderQuickCommandsSettingsSection(context)}

@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import {
   collectKnownWorktreeTags,
   normalizeWorktreeTags,
+  planWorktreeTagRemoval,
+  planWorktreeTagRename,
   planWorktreeTagToggle,
+  renameWorktreeTagColor,
+  renameWorktreeTagIn,
+  resolveWorktreeTagColor,
+  withWorktreeTagColor,
   worktreeMatchesTagFilter,
   worktreesTagState,
   worktreeTagColor
@@ -84,5 +90,70 @@ describe('collectKnownWorktreeTags', () => {
         [{ tags: ['human', 'generated'] }, {}, { tags: ['Alpha'] }]
       )
     ).toEqual(['Alpha', 'generated', 'Human', 'review'])
+  })
+})
+
+describe('resolveWorktreeTagColor', () => {
+  it('uses the chosen colour for the tag whatever its case, else the name colour', () => {
+    const colors = { generated: '#123456' }
+    expect(resolveWorktreeTagColor('Generated', colors)).toBe('#123456')
+    expect(resolveWorktreeTagColor('human', colors)).toBe(worktreeTagColor('human'))
+  })
+})
+
+describe('withWorktreeTagColor', () => {
+  it('stores a colour under the lower-case tag and drops it on reset', () => {
+    const colors = withWorktreeTagColor({}, 'Generated', '#123456')
+    expect(colors).toEqual({ generated: '#123456' })
+    expect(withWorktreeTagColor(colors, 'generated', null)).toEqual({})
+  })
+})
+
+describe('planWorktreeTagRename', () => {
+  it('renames the tag in place on every worktree carrying it, ignoring case', () => {
+    const a = { id: 'a', tags: ['human', 'Bug', 'perf'] }
+    const b = { id: 'b', tags: ['human'] }
+    expect(planWorktreeTagRename([a, b], 'bug', 'defect')).toEqual([
+      { worktree: a, tags: ['human', 'defect', 'perf'] }
+    ])
+  })
+
+  it('merges into a tag the worktree already carries', () => {
+    const a = { id: 'a', tags: ['bug', 'defect'] }
+    expect(planWorktreeTagRename([a], 'bug', 'Defect')).toEqual([{ worktree: a, tags: ['Defect'] }])
+  })
+
+  it('changes only the case of a tag', () => {
+    const a = { id: 'a', tags: ['bug'] }
+    expect(planWorktreeTagRename([a], 'bug', 'Bug')).toEqual([{ worktree: a, tags: ['Bug'] }])
+  })
+})
+
+describe('planWorktreeTagRemoval', () => {
+  it('drops the tag from every worktree carrying it', () => {
+    const a = { id: 'a', tags: ['Bug', 'perf'] }
+    const b = { id: 'b', tags: ['perf'] }
+    expect(planWorktreeTagRemoval([a, b], 'bug')).toEqual([{ worktree: a, tags: ['perf'] }])
+  })
+})
+
+describe('renameWorktreeTagIn', () => {
+  it('renames the tag in a tag list and drops a duplicate it creates', () => {
+    expect(renameWorktreeTagIn(['bug', 'perf', 'defect'], 'Bug', 'defect')).toEqual([
+      'defect',
+      'perf'
+    ])
+    expect(renameWorktreeTagIn(['perf'], 'bug', 'defect')).toEqual(['perf'])
+  })
+})
+
+describe('renameWorktreeTagColor', () => {
+  it('moves the chosen colour to the new name', () => {
+    expect(renameWorktreeTagColor({ bug: '#123456' }, 'Bug', 'Defect')).toEqual({
+      defect: '#123456'
+    })
+    expect(renameWorktreeTagColor({ perf: '#123456' }, 'bug', 'defect')).toEqual({
+      perf: '#123456'
+    })
   })
 })

@@ -24,6 +24,7 @@ export type PersistedUIWriteBaseline = {
   hideTemporaryCheckoutWorkspaces?: boolean
   worktreeTags?: string[]
   worktreeTagFilter?: string[]
+  worktreeTagColors?: Record<string, string>
   hideWorkspacesFromOtherDevices: boolean
   alwaysShowDefaultBranchWorkspace: boolean
   explorerDisplayRootByWorktree: Record<string, string>
@@ -58,6 +59,7 @@ const PERSISTED_UI_WRITE_BASELINE_FIELD_SET = {
   hideTemporaryCheckoutWorkspaces: true,
   worktreeTags: true,
   worktreeTagFilter: true,
+  worktreeTagColors: true,
   hideWorkspacesFromOtherDevices: true,
   alwaysShowDefaultBranchWorkspace: true,
   explorerDisplayRootByWorktree: true,
@@ -114,6 +116,7 @@ function writeFieldEqual(field: keyof PersistedUIWriteBaseline, a: unknown, b: u
     return a === b || (Array.isArray(a) && Array.isArray(b) && stringArrayEqual(a, b))
   }
   if (
+    field === 'worktreeTagColors' ||
     field === 'explorerDisplayRootByWorktree' ||
     field === 'showDotfilesByWorktree' ||
     field === 'acknowledgedAgentsByPaneKey' ||

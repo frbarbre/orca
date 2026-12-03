@@ -20,6 +20,7 @@ const SETTINGS_NAV_TARGETS = [
   'browser',
   'git',
   'language-servers',
+  'worktree-tags',
   'tasks',
   'appearance',
   'chat',

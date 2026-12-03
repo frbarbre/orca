@@ -5770,6 +5770,7 @@
         "WorktreeTags": {
           "tags": "Tags",
           "newTag": "New tag…",
+          "manageTags": "Manage tags…",
           "showOnlyTags": "Show only tags"
         },
         "sidebarHostOptions": {
@@ -21190,6 +21191,36 @@
   "agentTurns": {
     "none": "No agent turns in this workspace yet.",
     "title": "Agent turns"
+  },
+  "worktreeTagSettings": {
+    "title": "Tags",
+    "description": "Rename, recolour and delete the tags you put on workspaces.",
+    "colorFor": "Colour for {{value0}}",
+    "resetColor": "Colour from name",
+    "rename": "Rename {{value0}}",
+    "delete": "Delete {{value0}}",
+    "usage": "{{count}} workspaces",
+    "usage_one": "{{count}} workspace",
+    "usage_other": "{{count}} workspaces",
+    "empty": "No tags yet.",
+    "colors": {
+      "red": "Red",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "green": "Green",
+      "teal": "Teal",
+      "cyan": "Cyan",
+      "blue": "Blue",
+      "violet": "Violet",
+      "fuchsia": "Fuchsia",
+      "pink": "Pink"
+    },
+    "search": {
+      "tag": "tag",
+      "label": "label",
+      "color": "color",
+      "rename": "rename"
+    }
   },
   "languageServers": {
     "restartAction": "Restart Language Server",

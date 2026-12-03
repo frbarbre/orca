@@ -66,6 +66,8 @@ export type UISlicePreferences = {
   setWorktreeTags: (tags: readonly string[]) => void
   worktreeTagFilter: string[]
   setWorktreeTagFilter: (tags: readonly string[]) => void
+  worktreeTagColors: Record<string, string>
+  setWorktreeTagColors: (colors: Readonly<Record<string, string>>) => void
   hideWorkspacesFromOtherDevices: boolean
   setHideWorkspacesFromOtherDevices: (v: boolean) => void
   alwaysShowDefaultBranchWorkspace: boolean

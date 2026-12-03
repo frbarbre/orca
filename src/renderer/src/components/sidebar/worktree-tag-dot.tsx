@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils'
-import { worktreeTagColor } from '../../../../shared/worktree/worktree-tags'
+import { useAppStore } from '@/store'
+import { resolveWorktreeTagColor } from '../../../../shared/worktree/worktree-tags'
 
 export function WorktreeTagDot({
   tag,
@@ -8,10 +9,11 @@ export function WorktreeTagDot({
   tag: string
   className?: string
 }): React.JSX.Element {
+  const color = useAppStore((s) => resolveWorktreeTagColor(tag, s.worktreeTagColors))
   return (
     <span
       className={cn('size-1.5 shrink-0 rounded-full', className)}
-      style={{ backgroundColor: worktreeTagColor(tag) }}
+      style={{ backgroundColor: color }}
       data-worktree-tag-color=""
     />
   )

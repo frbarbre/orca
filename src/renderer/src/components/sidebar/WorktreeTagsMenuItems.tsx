@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { Tag } from 'lucide-react'
+import { Settings2, Tag } from 'lucide-react'
 import {
   DropdownMenuCheckboxItem,
+  DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -99,6 +100,17 @@ export function WorktreeTagsMenuItems(props: {
           aria-label={translate('auto.components.sidebar.WorktreeTags.newTag', 'New tag…')}
           className="mx-1 my-1 w-[calc(100%-0.5rem)] rounded-[5px] border border-border bg-transparent px-2 py-1 text-[12px] outline-none focus-visible:ring-1 focus-visible:ring-ring"
         />
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onSelect={() => {
+            const state = useAppStore.getState()
+            state.openSettingsPage()
+            state.openSettingsTarget({ pane: 'worktree-tags', repoId: null })
+          }}
+        >
+          <Settings2 className="size-3.5" />
+          {translate('auto.components.sidebar.WorktreeTags.manageTags', 'Manage tags…')}
+        </DropdownMenuItem>
       </DropdownMenuSubContent>
     </DropdownMenuSub>
   )

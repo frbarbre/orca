@@ -56,6 +56,26 @@ export const getGeneralWorkspaceSearchEntries = createLocalizedCatalog(() => [
   },
   {
     title: translate(
+      'auto.components.settings.general.search.sleepHidden',
+      'Sleep Hidden Workspaces'
+    ),
+    description: translate(
+      'auto.components.settings.general.search.sleepHiddenDescription',
+      'Sleep workspaces hidden by sidebar filters or collapsed groups.'
+    ),
+    keywords: [
+      ...translateSearchKeyword(
+        'auto.components.settings.general.search.sleepHiddenKeywordFilter',
+        'filter'
+      ),
+      ...translateSearchKeyword(
+        'auto.components.settings.general.search.sleepHiddenKeywordCollapse',
+        'collapse'
+      )
+    ]
+  },
+  {
+    title: translate(
       'auto.components.settings.general.search.913242091d',
       'Ask Before Deleting Workspaces'
     ),

@@ -7564,7 +7564,9 @@
           "fb29a73a17": "Show a confirmation dialog before deleting a shared artifact and breaking its public link.",
           "bf46474e33": "Show a confirmation before deleting a shared artifact. Anyone holding its public link loses access.",
           "externalWorktrees": "External worktrees",
-          "externalWorktreesDescription": "Choose which worktrees created outside Orca appear by default on this host."
+          "externalWorktreesDescription": "Choose which worktrees created outside Orca appear by default on this host.",
+          "sleepHidden": "Sleep Hidden Workspaces",
+          "sleepHiddenDescription": "Sleep a workspace a minute after a sidebar filter or a collapsed group hides it. Workspaces with a working agent wait until it finishes. Open one to wake it."
         },
         "GhosttyImportModal": {
           "9d3e56ca36": "Apply Changes",
@@ -9791,6 +9793,10 @@
             "ec5049e510": "nested",
             "b9cffd374d": "Create workspaces inside a repo-named subfolder.",
             "141f71c69f": "Nest Workspaces",
+            "sleepHidden": "Sleep Hidden Workspaces",
+            "sleepHiddenDescription": "Sleep workspaces hidden by sidebar filters or collapsed groups.",
+            "sleepHiddenKeywordFilter": "filter",
+            "sleepHiddenKeywordCollapse": "collapse",
             "7887a2c262": "folder",
             "7baf524b04": "workspace",
             "d0bc793689": "Root directory where workspace folders are created.",

@@ -7,6 +7,7 @@ import { WorkspaceDirectorySetting } from './WorkspaceDirectorySetting'
 import { translate } from '@/i18n/i18n'
 import { GlobalWorktreeVisibilitySourcesSetting } from './GlobalWorktreeVisibilitySourcesSetting'
 import { GLOBAL_WORKTREE_VISIBILITY_SETTINGS_TARGET_ID } from '@/lib/settings-navigation-types'
+import { sleepHiddenWorkspacesEnabled } from '@/lib/sleep-hidden-workspaces-setting'
 
 type GeneralWorkspaceSettingsSectionProps = {
   settings: GlobalSettings
@@ -98,6 +99,33 @@ export function GeneralWorkspaceSettingsSection({
           )}
           checked={settings.nestWorkspaces}
           onChange={() => updateSettings({ nestWorkspaces: !settings.nestWorkspaces })}
+        />
+      </SearchableSetting>
+
+      <SearchableSetting
+        title={translate(
+          'auto.components.settings.GeneralWorkspaceSettingsSection.sleepHidden',
+          'Sleep Hidden Workspaces'
+        )}
+        description={translate(
+          'auto.components.settings.GeneralWorkspaceSettingsSection.sleepHiddenDescription',
+          'Sleep a workspace a minute after a sidebar filter or a collapsed group hides it. Workspaces with a working agent wait until it finishes. Open one to wake it.'
+        )}
+        keywords={['sleep', 'hidden', 'filter', 'tag', 'collapse', 'group', 'terminal']}
+      >
+        <SettingsSwitchRow
+          label={translate(
+            'auto.components.settings.GeneralWorkspaceSettingsSection.sleepHidden',
+            'Sleep Hidden Workspaces'
+          )}
+          description={translate(
+            'auto.components.settings.GeneralWorkspaceSettingsSection.sleepHiddenDescription',
+            'Sleep a workspace a minute after a sidebar filter or a collapsed group hides it. Workspaces with a working agent wait until it finishes. Open one to wake it.'
+          )}
+          checked={sleepHiddenWorkspacesEnabled(settings)}
+          onChange={() =>
+            updateSettings({ sleepHiddenWorkspaces: !sleepHiddenWorkspacesEnabled(settings) })
+          }
         />
       </SearchableSetting>
 

@@ -2356,6 +2356,24 @@ any of them.
   in the persisted UI field `worktreeTagColors` (lower-case tag → palette hex, threaded beside
   `worktreeTags`) and wins over the name colour (`resolveWorktreeTagColor`).
 
+### 95. Sleep hidden workspaces
+
+Hiding a workspace with a sidebar filter (tags, project, the Hide switches, host scope) or a
+collapsed group left its terminals and agents running, so a narrowed sidebar still loaded the
+machine. `HiddenWorkspaceSleepGate` (mounted in `AppBackgroundServices`, desktop only) checks every
+15s and runs the normal Sleep (`runSleepWorktrees`) on a workspace that has stayed hidden and awake
+for a minute; opening it wakes it as before.
+
+- `hidden-workspace-auto-sleep.ts`: hidden means not among the rendered sidebar cards
+  (`computeRenderedSidebarWorktrees`, so pins and collapse count), out of every workspace the
+  sidebar could show. "Hide sleeping" is ignored, and workspaces from other devices, the open one,
+  one with a live agent (it sleeps once the agent finishes), host twins (the manual Sleep asks
+  first) and ones already asleep are never picked.
+- `takeDueHiddenWorkspaces` holds the one-minute window and tries each workspace once until it is
+  shown again, so a host that can't sleep doesn't get a toast every tick.
+- Settings → General → Workspace → **Sleep Hidden Workspaces** (`sleepHiddenWorkspaces` in
+  `GlobalSettings`, read as on unless `false`, `lib/sleep-hidden-workspaces-setting.ts`).
+
 ## Verify
 
 Verify runs on GitHub, not locally: `fork-verify.yml` runs it on every pull request against `main`,

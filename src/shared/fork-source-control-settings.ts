@@ -26,5 +26,13 @@ type ForkEditorSettings = {
   openClaudeTabsInWebView?: boolean
 }
 
+type ForkWorkspaceSettings = {
+  /** Sleep awake workspaces the sidebar hides (filters, collapsed groups); an unset switch means on. */
+  sleepHiddenWorkspaces?: boolean
+}
+
 /** What GlobalSettings extends: upstream's settings base plus the fork's. */
-export type ForkBaseSettings = GlobalSettingsBase & ForkSourceControlSettings & ForkEditorSettings
+export type ForkBaseSettings = GlobalSettingsBase &
+  ForkSourceControlSettings &
+  ForkEditorSettings &
+  ForkWorkspaceSettings

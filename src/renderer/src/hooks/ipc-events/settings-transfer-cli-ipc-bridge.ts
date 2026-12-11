@@ -5,6 +5,7 @@ import {
 } from '@/lib/settings-transfer-actions'
 import { parseSettingsTransfer } from '../../../../shared/settings-transfer'
 import type { SettingsTransferCliRequest } from '../../../../shared/settings-transfer-cli'
+import { answerPromptCliRequest } from './prompt-cli-requests'
 
 export async function answerSettingsTransferCliRequest(
   request: SettingsTransferCliRequest
@@ -12,6 +13,11 @@ export async function answerSettingsTransferCliRequest(
   const { requestId } = request
   const reply = window.api.settingsTransfer.replyCliRequest
   try {
+    if (request.kind !== 'export' && request.kind !== 'import') {
+      const { requestId: _requestId, ...action } = request
+      reply({ requestId, ...(await answerPromptCliRequest(action)) })
+      return
+    }
     if (request.kind === 'export') {
       reply({ requestId, text: await buildSettingsExportText() })
       return

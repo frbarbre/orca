@@ -54,10 +54,9 @@ export function requestSettingsTransferFromWindow(
       }
       if ('error' in reply) {
         finish(new Error(reply.error))
-      } else if ('text' in reply) {
-        finish(null, { text: reply.text })
       } else {
-        finish(null, { summary: reply.summary })
+        const { requestId: _requestId, ...result } = reply
+        finish(null, result)
       }
     }
     ipcMain.on('settingsTransfer:cliReply', onReply)

@@ -2378,6 +2378,20 @@ for a minute; opening it wakes it as before.
 - Settings → General → Workspace → **Sleep Hidden Workspaces** (`sleepHiddenWorkspaces` in
   `GlobalSettings`, read as on unless `false`, `lib/sleep-hidden-workspaces-setting.ts`).
 
+### 96. `orca prompts list|show|set|reset`
+
+Custom prompts lived only in the Settings screens, so an agent could neither read nor change them.
+`shared/prompt-definitions.ts` names every editable prompt (top bar actions, the review inbox prompts,
+the conflict agent, global and per-project source control templates, CI triage, agent quick
+commands) and how to read and write it; `shared/prompt-catalog.ts` resolves a key, skill or
+project and plans an edit as a settings, rules or repo patch. A top bar
+or review prompt can also be named by the skill it writes (`SKILL_BY_ACTION_PROMPT` in
+`workspace-action-skills.ts`); a test fails when a generated skill has no prompt behind it. The RPC methods
+`prompts.list|get|set` ride the settings transfer relay; the window answers in
+`hooks/ipc-events/prompt-cli-requests.ts` through the store's own actions, so the skill files
+re-sync and no reload is needed. Resetting a global source control template also drops its legacy
+instruction (and `commitMessageAi.customPrompt`), because load-time migration would re-apply it.
+
 ## Verify
 
 Verify runs on GitHub, not locally: `fork-verify.yml` runs it on every pull request against `main`,

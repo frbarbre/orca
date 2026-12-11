@@ -12,6 +12,11 @@ vi.mock('../../../../shared/settings-transfer', () => ({
   parseSettingsTransfer: () => parse.result
 }))
 
+const prompts = vi.hoisted(() => ({
+  answerPromptCliRequest: vi.fn(async () => ({ prompts: [] }) as unknown)
+}))
+vi.mock('./prompt-cli-requests', () => prompts)
+
 import { answerSettingsTransferCliRequest } from './settings-transfer-cli-ipc-bridge'
 
 const reply = vi.fn()
@@ -40,6 +45,23 @@ describe('settings transfer CLI requests', () => {
     expect(actions.applySettingsImport).toHaveBeenCalledWith({ settings: {} })
     expect(reply).toHaveBeenCalledWith({ requestId: 'r2', summary: '3 settings' })
     expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('answers a prompt request without reloading', async () => {
+    await answerSettingsTransferCliRequest({
+      requestId: 'r4',
+      kind: 'prompts-set',
+      key: 'review',
+      text: 'x'
+    })
+
+    expect(prompts.answerPromptCliRequest).toHaveBeenCalledWith({
+      kind: 'prompts-set',
+      key: 'review',
+      text: 'x'
+    })
+    expect(reply).toHaveBeenCalledWith({ requestId: 'r4', prompts: [] })
+    expect(reload).not.toHaveBeenCalled()
   })
 
   it('answers with the parse error and changes nothing for an invalid file', async () => {

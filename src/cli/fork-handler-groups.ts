@@ -13,5 +13,10 @@ export const BROWSER_AND_FORK_HANDLER_GROUPS: readonly HandlerGroup[] = [
     name: 'settings-transfer',
     keys: ['settings export', 'settings import'],
     load: async () => (await import('./handlers/settings-transfer.js')).SETTINGS_TRANSFER_HANDLERS
+  },
+  {
+    name: 'prompts',
+    keys: ['prompts list', 'prompts show', 'prompts set', 'prompts reset'],
+    load: async () => (await import('./handlers/prompts.js')).PROMPTS_HANDLERS
   }
 ]

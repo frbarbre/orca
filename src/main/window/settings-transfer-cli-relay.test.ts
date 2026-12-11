@@ -51,6 +51,19 @@ describe('settings transfer CLI relay', () => {
     await expect(pending).resolves.toEqual({ text: '{}' })
   })
 
+  it("resolves a prompt request with the window's prompts", async () => {
+    const { window, webContents } = createWindow()
+    const pending = requestSettingsTransferFromWindow({ kind: 'prompts-list' }, window as never)
+    const prompt = { key: 'review', label: 'Review', text: 'x', customized: true }
+    ipcEmitter.emit(
+      'settingsTransfer:cliReply',
+      { sender: webContents },
+      { requestId: sentRequest(webContents).requestId, prompts: [prompt] }
+    )
+
+    await expect(pending).resolves.toEqual({ prompts: [prompt] })
+  })
+
   it("rejects with the window's error", async () => {
     const { window, webContents } = createWindow()
     const pending = requestSettingsTransferFromWindow(

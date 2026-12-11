@@ -535,7 +535,12 @@ import {
   WorktreeTabSelector
 } from './session-tabs-schemas-params'
 import { SessionReadTerminalScrollbackParams } from './session-terminal-scrollback-params'
-import { SettingsTransferImport } from './settings-transfer-params'
+import {
+  PromptGet,
+  PromptList,
+  PromptSet,
+  SettingsTransferImport
+} from './settings-transfer-params'
 import { SidebarSessionBeginParams } from './sidebar-session-params'
 import {
   SkillsCancelInstallParams,
@@ -1295,6 +1300,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'projectHostSetup.list': null,
   'projectHostSetup.setupExistingFolder': ProjectHostSetupExistingFolder,
   'projectHostSetup.update': ProjectHostSetupUpdate,
+  'prompts.get': PromptGet,
+  'prompts.list': PromptList,
+  'prompts.set': PromptSet,
   'reference.find': ReferenceFind,
   'reference.list': ReferenceList,
   'repo.add': RepoPath,

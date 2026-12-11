@@ -39,4 +39,27 @@ describe('settings transfer RPC', () => {
     expect(relay.request).toHaveBeenCalledWith({ kind: 'import', text: '{}' })
     expect(response).toMatchObject({ ok: true, result: { summary: '3 settings' } })
   })
+
+  it("lists, reads and sets prompts through the window's prompt catalog", async () => {
+    const prompt = { key: 'review', label: 'Review', text: 'x', customized: true }
+    relay.request.mockResolvedValue({ prompt })
+
+    await call('prompts.list', { project: 'orca' })
+    await call('prompts.get', { key: 'review' })
+    const response = await call('prompts.set', { key: 'ci-triage', project: 'orca', text: null })
+
+    expect(relay.request.mock.calls).toEqual([
+      [{ kind: 'prompts-list', project: 'orca' }],
+      [{ kind: 'prompts-get', key: 'review' }],
+      [{ kind: 'prompts-set', key: 'ci-triage', project: 'orca', text: null }]
+    ])
+    expect(response).toMatchObject({ ok: true, result: { prompt } })
+  })
+
+  it('refuses a prompt set without a text or an explicit reset', async () => {
+    const response = await call('prompts.set', { key: 'review' })
+
+    expect(response).toMatchObject({ ok: false })
+    expect(relay.request).not.toHaveBeenCalled()
+  })
 })

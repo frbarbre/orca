@@ -95,6 +95,15 @@ const ACTION_SKILLS: readonly ActionSkillSpec[] = [
   }
 ]
 
+export const SKILL_BY_ACTION_PROMPT: Partial<
+  Record<WorkspaceActionPromptId, { name: WorkspaceActionSkillName; title: string }>
+> = {
+  ...Object.fromEntries(
+    ACTION_SKILLS.map(({ promptId, name, title }) => [promptId, { name, title }])
+  ),
+  quickFix: { name: 'orca-quick-fix', title: 'Quick fix' }
+}
+
 function usedVariables(template: string): string[] {
   const names = new Set<string>()
   for (const match of template.matchAll(/\{\{\s*(\w+)\s*\}\}/g)) {

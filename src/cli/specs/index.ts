@@ -27,6 +27,7 @@ import { SEARCH_COMMAND_SPECS } from './search'
 import { PROFILE_STATE_COMMAND_SPECS } from './profile-state'
 import { NOTES_COMMAND_SPECS } from './notes'
 import { SETTINGS_TRANSFER_COMMAND_SPECS } from './settings-transfer'
+import { PROMPTS_COMMAND_SPECS } from './prompts'
 import { REFERENCE_COMMAND_SPECS } from './reference'
 import { PORTS_COMMAND_SPECS } from './ports'
 
@@ -60,5 +61,6 @@ export const COMMAND_SPECS: CommandSpec[] = [
   ...PROFILE_STATE_COMMAND_SPECS,
   ...NOTES_COMMAND_SPECS,
   ...SETTINGS_TRANSFER_COMMAND_SPECS,
+  ...PROMPTS_COMMAND_SPECS,
   ...PORTS_COMMAND_SPECS
 ]

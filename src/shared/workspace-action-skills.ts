@@ -10,7 +10,8 @@ export const WORKSPACE_ACTION_SKILL_NAMES = [
   'orca-create-pr',
   'orca-ready-for-review',
   'orca-review-pr',
-  'orca-rereview-pr'
+  'orca-rereview-pr',
+  'orca-quick-fix'
 ] as const
 
 export type WorkspaceActionSkillName = (typeof WORKSPACE_ACTION_SKILL_NAMES)[number]
@@ -53,6 +54,18 @@ const REVIEW_VARIABLE_SOURCES: Record<string, string> = {
     'the commit of your latest review on it: `gh api repos/<repo>/pulls/<number>/reviews --paginate --jq \'[.[] | select(.user.login == "<you>")] | last | .commit_id\'` with `<repo>` from `gh repo view --json nameWithOwner -q .nameWithOwner` and `<you>` from `gh api user -q .login`; with no earlier review, `baseRefName`',
   worktreePath: '`worktree.path` from the `orca worktree create` result'
 }
+
+const LINEAR_CREATE_LOOKUP = 'the `orca linear create` result'
+
+const QUICK_FIX_VARIABLE_SOURCES: Record<string, string> = {
+  fix: 'the fix as the user described it, plus anything you already know about where the problem is',
+  linearIssue: `\`issue.identifier\` from ${LINEAR_CREATE_LOOKUP}`,
+  linearIssueUrl: `\`issue.url\` from ${LINEAR_CREATE_LOOKUP}`,
+  baseRef:
+    "the repository's default branch (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`)"
+}
+
+const QUICK_FIX_TAG = 'Handmade'
 
 type ActionSkillSpec = {
   name: WorkspaceActionSkillName
@@ -104,13 +117,13 @@ function frontmatter(name: string, description: string): string {
 const GENERATED_NOTE =
   'Orca writes this skill from its Automations settings and rewrites it whenever they change, so edit the prompt there, not here.'
 
-function buildActionSkill(
-  spec: ActionSkillSpec,
+function renderWithPrDefaults(
   config: WorkspaceActionSkillConfig,
+  promptId: WorkspaceActionPromptId,
   prDefaults: WorkspaceActionSkillPrDefaults
-): WorkspaceActionSkill {
-  const template = renderWorkspaceActionPrompt(
-    resolveWorkspaceActionPromptTemplate(config.actionPrompts, spec.promptId),
+): string {
+  return renderWorkspaceActionPrompt(
+    resolveWorkspaceActionPromptTemplate(config.actionPrompts, promptId),
     {
       draftMode: prDefaults.draft ? 'as a draft' : 'ready for review (not a draft)',
       templateRule: prDefaults.useTemplate
@@ -121,6 +134,14 @@ function buildActionSkill(
         : ''
     }
   )
+}
+
+function buildActionSkill(
+  spec: ActionSkillSpec,
+  config: WorkspaceActionSkillConfig,
+  prDefaults: WorkspaceActionSkillPrDefaults
+): WorkspaceActionSkill {
+  const template = renderWithPrDefaults(config, spec.promptId, prDefaults)
   const description = `Start a new Orca agent in the current worktree that ${spec.summary}, using the "${spec.title}" prompt from Orca's top bar. Use when the user asks for "${spec.title.toLowerCase()}" or runs /${spec.name}.`
   const content = `${frontmatter(spec.name, description)}
 # ${spec.title}
@@ -177,6 +198,34 @@ ${template.trim()}
   return { name, content }
 }
 
+function buildQuickFixSkill(
+  config: WorkspaceActionSkillConfig,
+  prDefaults: WorkspaceActionSkillPrDefaults
+): WorkspaceActionSkill {
+  const name = 'orca-quick-fix'
+  const template = renderWithPrDefaults(config, 'quickFix', prDefaults)
+  const description = `File a Linear issue for a small fix and hand it to a new Orca agent in its own ${QUICK_FIX_TAG}-tagged worktree, which fixes it test-first, opens a ready pull request and turns on auto-merge. Use when the user asks for a quick fix or runs /${name} <what to fix>.`
+  const content = `${frontmatter(name, description)}
+# Quick fix
+
+${GENERATED_NOTE}
+
+Do not make the fix yourself. File it in Linear and hand it to a new agent in its own worktree. The user describes the fix; ask if they did not. Run the commands below from a checkout of the repository the fix belongs in.
+
+1. File the issue: \`orca linear create --title <title> --team <team> --assignee me --body-file - --json\`, with a short title and a body saying what is wrong and what should happen instead. Take the team from the repository's instructions, or from \`orca linear team list --workspace all --json\` when there is only one; ask if it is unclear.
+2. Fill in the prompt below, replacing each placeholder:
+${variableList(template, QUICK_FIX_VARIABLE_SOURCES)}
+3. Write the filled-in prompt to a temporary file and create the worktree with the agent in it, using the issue identifier in lowercase for \`--name\`:
+   \`orca worktree create --name <identifier> --linear-issue <identifier> --tag ${QUICK_FIX_TAG} --no-parent --agent ${config.reviewInbox.agent} --prompt "$(cat <file>)" --json\`
+4. Reply with the Linear issue URL, the worktree path (\`worktree.path\`) and the agent handle (\`launch.outcome.handle\`), and stop. Do not wait for the fix.
+
+## Prompt
+
+${template}
+`
+  return { name, content }
+}
+
 export function buildWorkspaceActionSkills(
   config: WorkspaceActionSkillConfig,
   prDefaults: WorkspaceActionSkillPrDefaults
@@ -184,6 +233,7 @@ export function buildWorkspaceActionSkills(
   return [
     ...ACTION_SKILLS.map((spec) => buildActionSkill(spec, config, prDefaults)),
     buildReviewSkill('orca-review-pr', false, config),
-    buildReviewSkill('orca-rereview-pr', true, config)
+    buildReviewSkill('orca-rereview-pr', true, config),
+    buildQuickFixSkill(config, prDefaults)
   ]
 }

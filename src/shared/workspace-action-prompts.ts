@@ -4,7 +4,8 @@ export const WORKSPACE_ACTION_PROMPT_IDS = [
   'commitAndPush',
   'createPullRequest',
   'readyForReview',
-  'reviewPullRequest'
+  'reviewPullRequest',
+  'quickFix'
 ] as const
 
 export type WorkspaceActionPromptId = (typeof WORKSPACE_ACTION_PROMPT_IDS)[number]
@@ -18,7 +19,10 @@ export const WORKSPACE_ACTION_PROMPT_VARIABLES = [
   'prTitle',
   'draftMode',
   'prInstructions',
-  'templateRule'
+  'templateRule',
+  'fix',
+  'linearIssue',
+  'linearIssueUrl'
 ] as const
 
 export type WorkspaceActionPromptVariable = (typeof WORKSPACE_ACTION_PROMPT_VARIABLES)[number]
@@ -56,7 +60,18 @@ The branch {{branch}} is checked out in {{worktreePath}}; compare it against {{b
 - Order findings by severity, each with the file and line and a concrete suggestion.
 - Do not change any code.
 
-${REVIEW_AGENT_NOTE_INSTRUCTION}`
+${REVIEW_AGENT_NOTE_INSTRUCTION}`,
+  quickFix: `Quick fix for {{linearIssue}} ({{linearIssueUrl}}): {{fix}}
+
+- Work test-first: write a test that shows the problem, run it and confirm it fails for the right reason, then make the smallest change that turns it green and run it again.
+- Keep the change small and focused on this fix.
+- Commit with a clear message that follows the repository's conventions and push the branch, setting its upstream.
+- Open the pull request against {{baseRef}} ready for review (not a draft) with gh pr create, and link {{linearIssue}} in it.
+- {{templateRule}}
+{{prInstructions}}
+- Turn on auto-merge with gh pr merge --auto, using a merge method the repository allows.
+
+Reply with the pull request URL and the red and green test runs.`
 }
 
 export function resolveWorkspaceActionPromptTemplate(

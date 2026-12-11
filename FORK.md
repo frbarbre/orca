@@ -2351,7 +2351,9 @@ any of them.
   a snapshot from when it opened, so checkmarks otherwise only moved after reopening.
 - CLI: `orca worktree create --tag <name>` (repeatable) and `orca worktree set --tag <name>…`
   (replaces) or `--clear-tags`. `worktree.create` applies tags after creating, through
-  `updateManagedWorktreeMeta` (`worktree-create-tags.ts`). The `worktree.prefetchCreateBase` method
+  `updateManagedWorktreeMeta` (`worktree-create-tags.ts`). `create --agent` goes through
+  `agent.launch` instead, which makes the worktree in `agent-launch-worktree-creation.ts` and applies
+  the tags the same way (it dropped them before). The `worktree.prefetchCreateBase` method
   moved to its own file to keep `rpc/methods/worktree.ts` under the line cap.
 - Settings → Tags (`WorktreeTagsPane.tsx`, nav target `worktree-tags`; the Tags submenu's "Manage
   tags…" opens it) lists every known tag with its workspace count. Rename rewrites the tag on every

@@ -14,6 +14,7 @@ import { combineLaunchWarnings } from '../../../agent-launch/agent-launch-warnin
 import type { RpcContext } from '../core'
 import { resolveRpcWorkspaceCreatorProvenance } from '../workspace-creator-context'
 import { buildManagedWorktreeCreateArgs, worktreeCreateRepoSelector } from './worktree-create-args'
+import { applyCreatedWorktreeTags } from './worktree-create-tags'
 import { toAgentLaunchPreferences } from '../../../../shared/agent-launch-preferences'
 import type { AgentLaunchParams } from '../../../../shared/rpc-contract/agent-launch-params'
 import { agentLaunchFolderWorkspaceCreator } from './agent-launch-folder-workspace-creation'
@@ -102,6 +103,7 @@ export function agentLaunchWorkspaceFactory(
           awaitTerminalProvisioning: true,
           observeSetupCompletion: true
         })
+        await applyCreatedWorktreeTags(runtime, result, params.tags)
         if (!startupAgent) {
           await waitForStructuredSetup(runtime, result.setupReceipt)
         }

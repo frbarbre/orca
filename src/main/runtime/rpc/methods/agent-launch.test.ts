@@ -374,6 +374,31 @@ describe('the worktree factory', () => {
     expect(args.startupAgent).toBeUndefined()
     expect(args.startup).toBeUndefined()
   })
+
+  it('tags a worktree it creates for the agent', async () => {
+    const runtime = runtimeStub()
+    await launch(
+      {
+        agent: 'claude',
+        target: {
+          kind: 'create-worktree',
+          create: { repo: 'id:repo-1', name: 'task', tags: [' Handmade ', 'handmade', 'review'] }
+        }
+      },
+      runtime
+    )
+
+    expect(runtime.updateManagedWorktreeMeta).toHaveBeenCalledExactlyOnceWith('id:wt-new', {
+      tags: ['Handmade', 'review']
+    })
+  })
+
+  it('leaves an untagged agent worktree alone', async () => {
+    const runtime = runtimeStub()
+    await launch(CREATE_LAUNCH, runtime)
+
+    expect(runtime.updateManagedWorktreeMeta).not.toHaveBeenCalled()
+  })
 })
 
 describe('whose window a new workspace moves', () => {

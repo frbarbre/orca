@@ -18,3 +18,11 @@ export const PromptGet = z.object({
 export const PromptSet = PromptGet.extend({
   text: z.string().max(MAX_PROMPT_CHARACTERS).nullable()
 })
+
+const MAX_SKILL_OVERRIDE_CHARACTERS = 100_000
+
+export const SkillOverrideGet = z.object({ name: z.string().min(1) })
+
+export const SkillOverrideSet = SkillOverrideGet.extend({
+  text: z.string().max(MAX_SKILL_OVERRIDE_CHARACTERS).nullable()
+})

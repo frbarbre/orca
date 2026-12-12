@@ -6,6 +6,10 @@ import {
   WORKSPACE_ACTION_PROMPT_IDS,
   type WorkspaceActionPromptId
 } from './workspace-action-prompts'
+import {
+  WORKSPACE_ACTION_SKILL_NAMES,
+  type WorkspaceActionSkillName
+} from './workspace-action-skills'
 
 /** Evaluation order. The first condition a pull request satisfies wins. */
 export const WORKSPACE_STATUS_RULE_CONDITIONS = [
@@ -71,6 +75,8 @@ export type WorkspaceStatusRuleConfig = {
   reviewEnteredCommand: string
   /** The top bar's action buttons; an empty or missing entry uses the built-in prompt. */
   actionPrompts: Partial<Record<WorkspaceActionPromptId, string>>
+  /** Fork: whole SKILL.md texts that replace Orca's base skills; set with `orca skills override`. */
+  skillOverrides: Partial<Record<WorkspaceActionSkillName, string>>
   reviewInbox: WorkspaceStatusRuleReviewInbox
   /** `owner/repo#number` keys already acted on, so a create never repeats. */
   handledPullRequests: string[]
@@ -130,6 +136,7 @@ export function cloneDefaultWorkspaceStatusRuleConfig(): WorkspaceStatusRuleConf
     conflictPromptTemplate: '',
     reviewEnteredCommand: '',
     actionPrompts: {},
+    skillOverrides: {},
     reviewInbox: {
       enabled: false,
       agent: 'claude',
@@ -229,6 +236,20 @@ function sanitizeActionPrompts(value: unknown): Partial<Record<WorkspaceActionPr
   return prompts
 }
 
+const MAX_SKILL_OVERRIDE_LENGTH = 100_000
+
+function sanitizeSkillOverrides(value: unknown): Partial<Record<WorkspaceActionSkillName, string>> {
+  const raw = asRecord(value)
+  const overrides: Partial<Record<WorkspaceActionSkillName, string>> = {}
+  for (const name of WORKSPACE_ACTION_SKILL_NAMES) {
+    const text = raw?.[name]
+    if (typeof text === 'string' && text.trim()) {
+      overrides[name] = text.slice(0, MAX_SKILL_OVERRIDE_LENGTH)
+    }
+  }
+  return overrides
+}
+
 function sanitizeHandledPullRequests(value: unknown): string[] {
   if (!Array.isArray(value)) {
     return []
@@ -284,6 +305,7 @@ export function normalizeWorkspaceStatusRuleConfig(value: unknown): WorkspaceSta
         ? raw.reviewEnteredCommand.trim().slice(0, MAX_COMMAND_LENGTH)
         : '',
     actionPrompts: sanitizeActionPrompts(raw.actionPrompts),
+    skillOverrides: sanitizeSkillOverrides(raw.skillOverrides),
     reviewInbox: sanitizeReviewInbox(raw.reviewInbox),
     handledPullRequests:
       raw.ledgerVersion === SEED_LEDGER_VERSION

@@ -48,6 +48,25 @@ describe('the conflict prompt template', () => {
   })
 })
 
+describe('skill overrides', () => {
+  it('has none until one is set', () => {
+    expect(cloneDefaultWorkspaceStatusRuleConfig().skillOverrides).toEqual({})
+  })
+
+  it('keeps overrides of Orca skills and drops unknown, blank or non-string ones', () => {
+    const config = normalizeWorkspaceStatusRuleConfig({
+      ...cloneDefaultWorkspaceStatusRuleConfig(),
+      skillOverrides: {
+        'orca-quick-fix': '# Mine\n\n{{prompt}}',
+        'orca-create-pr': '   ',
+        'orca-review-pr': 3,
+        'someone-elses-skill': '# Not ours'
+      }
+    })
+    expect(config.skillOverrides).toEqual({ 'orca-quick-fix': '# Mine\n\n{{prompt}}' })
+  })
+})
+
 describe('normalizeWorkspaceStatusRuleConfig', () => {
   it('keeps the command to run when a pull request enters Review, trimmed', () => {
     const config = normalizeWorkspaceStatusRuleConfig({

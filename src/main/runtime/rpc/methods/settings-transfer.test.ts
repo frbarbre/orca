@@ -56,6 +56,22 @@ describe('settings transfer RPC', () => {
     expect(response).toMatchObject({ ok: true, result: { prompt } })
   })
 
+  it("lists, reads and sets skill overrides through the window's skill catalog", async () => {
+    const skill = { name: 'orca-quick-fix', overridden: true }
+    relay.request.mockResolvedValue({ skill })
+
+    await call('skillOverrides.list')
+    await call('skillOverrides.get', { name: 'orca-quick-fix' })
+    const response = await call('skillOverrides.set', { name: 'orca-quick-fix', text: '# Mine' })
+
+    expect(relay.request.mock.calls).toEqual([
+      [{ kind: 'skill-overrides-list' }],
+      [{ kind: 'skill-overrides-get', name: 'orca-quick-fix' }],
+      [{ kind: 'skill-overrides-set', name: 'orca-quick-fix', text: '# Mine' }]
+    ])
+    expect(response).toMatchObject({ ok: true, result: { skill } })
+  })
+
   it('refuses a prompt set without a text or an explicit reset', async () => {
     const response = await call('prompts.set', { key: 'review' })
 

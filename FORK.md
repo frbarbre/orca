@@ -2444,6 +2444,18 @@ Workspace options → Filters gains two rows after "Show only tags":
 | UI slice, persisted UI, settings transfer, WSL move, client-ui params, list/kanban hooks, `use-filters.ts`, `sidebar-filter-actions.ts`     | `worktreeLinearProjectFilter` and `alwaysShowPrimaryWorktree`, alongside `worktreeTagFilter`. |
 | `tests/e2e/worktree-linear-project-filter.spec.ts`                                                                                          | The menu flow.                                                                                |
 
+### 99. `orca skills override list|show|set|reset`
+
+The skills Orca writes (§93) are only base versions. Changing anything outside their prompt, such as
+a quick skill's worktree tag, needed a release, and editing `SKILL.md` by hand was overwritten on the
+next sync. `workspaceStatusRules.skillOverrides` now holds whole `SKILL.md` texts by skill name.
+`listWorkspaceActionSkills` writes an override in place of the base skill, filling in `{{prompt}}`
+(the skill's prompt from Automations, so `orca prompts set` still reaches it) and `{{agent}}`. The
+RPC methods `skillOverrides.list|get|set` ride the settings transfer relay like `prompts.*`. The window
+answers in `hooks/ipc-events/skill-override-cli-requests.ts` through `setWorkspaceStatusRules`, so the
+skill files re-sync right away. Overrides travel with settings export because they live in the rules.
+`show --base` prints the base skill to start from.
+
 ## Verify
 
 Verify runs on GitHub, not locally: `fork-verify.yml` runs it on every pull request against `main`,

@@ -19,9 +19,16 @@ export type WorkspaceActionSkillName = (typeof WORKSPACE_ACTION_SKILL_NAMES)[num
 
 export type WorkspaceActionSkill = { name: WorkspaceActionSkillName; content: string }
 
+export type WorkspaceActionSkillEntry = WorkspaceActionSkill & {
+  base: string
+  overridden: boolean
+}
+
+type BaseSkill = WorkspaceActionSkill & { prompt: string }
+
 export type WorkspaceActionSkillConfig = Pick<
   WorkspaceStatusRuleConfig,
-  'actionPrompts' | 'reviewInbox'
+  'actionPrompts' | 'reviewInbox' | 'skillOverrides'
 >
 
 export type WorkspaceActionSkillPrDefaults = {
@@ -154,7 +161,7 @@ function frontmatter(name: string, description: string): string {
 }
 
 const GENERATED_NOTE =
-  'Orca writes this skill from its Automations settings and rewrites it whenever they change, so edit the prompt there, not here.'
+  'Orca writes this skill from its Automations settings and rewrites it whenever they change, so do not edit it here: change the prompt with `orca prompts set`, or replace the whole skill with `orca skills override set`.'
 
 function renderWithPrDefaults(
   config: WorkspaceActionSkillConfig,
@@ -179,7 +186,7 @@ function buildActionSkill(
   spec: ActionSkillSpec,
   config: WorkspaceActionSkillConfig,
   prDefaults: WorkspaceActionSkillPrDefaults
-): WorkspaceActionSkill {
+): BaseSkill {
   const template = renderWithPrDefaults(config, spec.promptId, prDefaults)
   const description = `Start a new Orca agent in the current worktree that ${spec.summary}, using the "${spec.title}" prompt from Orca's top bar. Use when the user asks for "${spec.title.toLowerCase()}" or runs /${spec.name}.`
   const content = `${frontmatter(spec.name, description)}
@@ -199,14 +206,14 @@ ${variableList(template, ACTION_VARIABLE_SOURCES)}
 
 ${template}
 `
-  return { name: spec.name, content }
+  return { name: spec.name, content, prompt: template }
 }
 
 function buildReviewSkill(
   name: WorkspaceActionSkillName,
   rereview: boolean,
   config: WorkspaceActionSkillConfig
-): WorkspaceActionSkill {
+): BaseSkill {
   const template = rereview
     ? config.reviewInbox.rereviewPromptTemplate
     : config.reviewInbox.promptTemplate
@@ -237,14 +244,14 @@ ${variableList(template, REVIEW_VARIABLE_SOURCES)}
 
 ${template.trim()}
 `
-  return { name, content }
+  return { name, content, prompt: template.trim() }
 }
 
 function buildQuickSkill(
   { name, promptId, title, tag, work, outcome }: QuickSkillSpec,
   config: WorkspaceActionSkillConfig,
   prDefaults: WorkspaceActionSkillPrDefaults
-): WorkspaceActionSkill {
+): BaseSkill {
   const template = renderWithPrDefaults(config, promptId, prDefaults)
   const tagArg = /\s/.test(tag) ? `'${tag}'` : tag
   const description = `File a Linear issue for a small ${work} and hand it to a new Orca agent in its own ${tag}-tagged worktree, which ${outcome}. Use when the user asks for a ${title.toLowerCase()} or runs /${name} <what to do>.`
@@ -266,17 +273,44 @@ ${variableList(template, QUICK_VARIABLE_SOURCES)}
 
 ${template}
 `
-  return { name, content }
+  return { name, content, prompt: template }
+}
+
+function applyOverride(override: string, prompt: string, agent: string): string {
+  return override.replace(/\{\{(prompt|agent)\}\}/g, (_match, key: string) =>
+    key === 'prompt' ? prompt : agent
+  )
+}
+
+export function listWorkspaceActionSkills(
+  config: WorkspaceActionSkillConfig,
+  prDefaults: WorkspaceActionSkillPrDefaults
+): WorkspaceActionSkillEntry[] {
+  const baseSkills = [
+    ...ACTION_SKILLS.map((spec) => buildActionSkill(spec, config, prDefaults)),
+    buildReviewSkill('orca-review-pr', false, config),
+    buildReviewSkill('orca-rereview-pr', true, config),
+    ...QUICK_SKILLS.map((spec) => buildQuickSkill(spec, config, prDefaults))
+  ]
+  return baseSkills.map(({ name, content, prompt }) => {
+    const override = config.skillOverrides[name]
+    return override
+      ? {
+          name,
+          overridden: true,
+          base: content,
+          content: applyOverride(override, prompt, config.reviewInbox.agent)
+        }
+      : { name, overridden: false, base: content, content }
+  })
 }
 
 export function buildWorkspaceActionSkills(
   config: WorkspaceActionSkillConfig,
   prDefaults: WorkspaceActionSkillPrDefaults
 ): WorkspaceActionSkill[] {
-  return [
-    ...ACTION_SKILLS.map((spec) => buildActionSkill(spec, config, prDefaults)),
-    buildReviewSkill('orca-review-pr', false, config),
-    buildReviewSkill('orca-rereview-pr', true, config),
-    ...QUICK_SKILLS.map((spec) => buildQuickSkill(spec, config, prDefaults))
-  ]
+  return listWorkspaceActionSkills(config, prDefaults).map(({ name, content }) => ({
+    name,
+    content
+  }))
 }

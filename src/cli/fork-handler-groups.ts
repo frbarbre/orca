@@ -18,5 +18,15 @@ export const BROWSER_AND_FORK_HANDLER_GROUPS: readonly HandlerGroup[] = [
     name: 'prompts',
     keys: ['prompts list', 'prompts show', 'prompts set', 'prompts reset'],
     load: async () => (await import('./handlers/prompts.js')).PROMPTS_HANDLERS
+  },
+  {
+    name: 'skill-overrides',
+    keys: [
+      'skills override list',
+      'skills override show',
+      'skills override set',
+      'skills override reset'
+    ],
+    load: async () => (await import('./handlers/skill-overrides.js')).SKILL_OVERRIDE_HANDLERS
   }
 ]

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { cloneDefaultWorkspaceStatusRuleConfig } from './workspace-status-rule-config'
-import { WORKSPACE_ACTION_SKILL_NAMES, buildWorkspaceActionSkills } from './workspace-action-skills'
+import {
+  WORKSPACE_ACTION_SKILL_NAMES,
+  buildWorkspaceActionSkills,
+  listWorkspaceActionSkills
+} from './workspace-action-skills'
 
 const PR_DEFAULTS = { draft: true, useTemplate: false, prInstructions: 'Keep the title short.' }
 
@@ -19,6 +23,33 @@ describe('buildWorkspaceActionSkills', () => {
     for (const skill of skills) {
       expect(skill.content.startsWith(`---\nname: ${skill.name}\ndescription: `)).toBe(true)
     }
+  })
+
+  it('writes an overridden skill in place of the base one, filling in its prompt and agent', () => {
+    const config = cloneDefaultWorkspaceStatusRuleConfig()
+    config.reviewInbox.agent = 'codex'
+    config.actionPrompts = { quickFix: 'Fix {{fix}} for {{linearIssue}}.' }
+    config.skillOverrides = {
+      'orca-quick-fix':
+        '---\nname: orca-quick-fix\n---\n\nLaunch {{agent}} with --tag Mine and {{prompt}} Keep {{baseRef}}.'
+    }
+    const skills = buildWorkspaceActionSkills(config, PR_DEFAULTS)
+    expect(skillByName(skills, 'orca-quick-fix')).toBe(
+      '---\nname: orca-quick-fix\n---\n\nLaunch codex with --tag Mine and Fix {{fix}} for {{linearIssue}}. Keep {{baseRef}}.'
+    )
+    expect(skillByName(skills, 'orca-quick-start')).toContain('--tag Handmade')
+  })
+
+  it('lists each skill with its base text and whether it is overridden', () => {
+    const config = cloneDefaultWorkspaceStatusRuleConfig()
+    config.skillOverrides = { 'orca-review-pr': 'Review with {{agent}}.' }
+    const entries = listWorkspaceActionSkills(config, PR_DEFAULTS)
+    const review = entries.find((entry) => entry.name === 'orca-review-pr')
+    const createPr = entries.find((entry) => entry.name === 'orca-create-pr')
+    expect(review).toMatchObject({ overridden: true, content: 'Review with claude.' })
+    expect(review?.base).toContain('# Review a pull request')
+    expect(createPr).toMatchObject({ overridden: false })
+    expect(createPr?.content).toBe(createPr?.base)
   })
 
   it('carries the edited prompt and launches the configured agent in this worktree', () => {

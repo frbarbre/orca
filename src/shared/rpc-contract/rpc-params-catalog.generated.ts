@@ -539,7 +539,9 @@ import {
   PromptGet,
   PromptList,
   PromptSet,
-  SettingsTransferImport
+  SettingsTransferImport,
+  SkillOverrideGet,
+  SkillOverrideSet
 } from './settings-transfer-params'
 import { SidebarSessionBeginParams } from './sidebar-session-params'
 import {
@@ -1366,6 +1368,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'sidebarInputs.workspaceCreations': null,
   'sidebarInputs.workspaceRows': null,
   'sidebarSession.begin': SidebarSessionBeginParams,
+  'skillOverrides.get': SkillOverrideGet,
+  'skillOverrides.list': null,
+  'skillOverrides.set': SkillOverrideSet,
   'skills.beginUpload': SkillUploadBeginRequestSchema,
   'skills.cancelInstall': SkillsCancelInstallParams,
   'skills.cancelUpload': SkillUploadCommitRequestSchema,

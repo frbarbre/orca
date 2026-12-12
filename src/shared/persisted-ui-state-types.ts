@@ -85,6 +85,10 @@ export type PersistedUIState = {
   /** Tags made on their own, kept even while no worktree carries them. */
   worktreeTags?: string[]
   worktreeTagFilter?: string[]
+  /** Fork: Linear project ids; shows only worktrees whose linked issue is in one. */
+  worktreeLinearProjectFilter?: string[]
+  /** Fork: each project's primary worktree stays visible through every row filter. */
+  alwaysShowPrimaryWorktree?: boolean
   /** Chosen tag colours keyed by lower-case tag; a tag without one takes its name colour. */
   worktreeTagColors?: Record<string, string>
   /** Hide workspaces with known provenance from another paired device or the host UI. */

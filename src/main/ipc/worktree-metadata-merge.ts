@@ -103,6 +103,7 @@ export function mergeWorktree(
     ...(meta?.priorWorktreeIds !== undefined ? { priorWorktreeIds: meta.priorWorktreeIds } : {}),
     workspaceStatus: meta?.workspaceStatus ?? DEFAULT_WORKSPACE_STATUS_ID,
     ...(meta?.tags?.length ? { tags: meta.tags } : {}),
+    ...(meta?.linearProject !== undefined ? { linearProject: meta.linearProject } : {}),
     diffComments: meta?.diffComments,
     agentNotes: meta?.agentNotes,
     pendingReviewComments: meta?.pendingReviewComments,

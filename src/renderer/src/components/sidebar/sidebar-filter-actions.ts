@@ -80,6 +80,8 @@ export type SidebarFilterSetters = Pick<
       | 'setHideTemporaryCheckoutWorkspaces'
       | 'worktreeTagFilter'
       | 'setWorktreeTagFilter'
+      | 'worktreeLinearProjectFilter'
+      | 'setWorktreeLinearProjectFilter'
     >
   >
 
@@ -122,5 +124,8 @@ export function clearSidebarFilters(state: SidebarFilterState, store: SidebarFil
   }
   if (store.worktreeTagFilter?.length) {
     store.setWorktreeTagFilter?.([])
+  }
+  if (store.worktreeLinearProjectFilter?.length) {
+    store.setWorktreeLinearProjectFilter?.([])
   }
 }

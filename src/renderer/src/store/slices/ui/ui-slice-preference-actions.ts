@@ -115,6 +115,11 @@ export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Par
     setWorktreeTags: (tags) => set({ worktreeTags: normalizeWorktreeTags(tags) }),
     worktreeTagFilter: [],
     setWorktreeTagFilter: (tags) => set({ worktreeTagFilter: normalizeWorktreeTags(tags) }),
+    worktreeLinearProjectFilter: [],
+    setWorktreeLinearProjectFilter: (projectIds) =>
+      set({ worktreeLinearProjectFilter: normalizeWorktreeTags(projectIds) }),
+    alwaysShowPrimaryWorktree: false,
+    setAlwaysShowPrimaryWorktree: (v) => set({ alwaysShowPrimaryWorktree: v }),
     worktreeTagColors: {},
     setWorktreeTagColors: (colors) =>
       set({ worktreeTagColors: normalizeWorktreeTagColors(colors) }),

@@ -13,6 +13,7 @@ import type {
 import type { TuiAgent } from '../tui-agent'
 import type { OrcaWorkspaceLayout } from '../global-settings-types'
 import type { DiffComment, MobileDiffReviewState } from '../diff-comment-types'
+import type { WorktreeLinearProject } from './worktree-linear-project'
 import type { PendingReviewComment } from '../github/pending-review-comment'
 import type { SmartTier } from '../sidebar-list/sort-stamps'
 import type { ExternalConversationLink } from '../external-conversation-link'
@@ -92,6 +93,7 @@ export type WorktreeMeta = {
   /** User-assigned workspace board status for manual sidebar organization. */
   workspaceStatus?: WorkspaceStatus
   tags?: string[]
+  linearProject?: WorktreeLinearProject | null
   diffComments?: DiffComment[]
   /** Fork: kept apart from diffComments so the renderer's whole-list note saves never drop them. */
   agentNotes?: DiffComment[]

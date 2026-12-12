@@ -38,6 +38,8 @@ export const UI_STATE_EXPORT: Record<keyof PersistedUIState, boolean> = {
   hideTemporaryCheckoutWorkspaces: true,
   worktreeTags: true,
   worktreeTagFilter: true,
+  worktreeLinearProjectFilter: true,
+  alwaysShowPrimaryWorktree: true,
   worktreeTagColors: true,
   hideWorkspacesFromOtherDevices: true,
   alwaysShowDefaultBranchWorkspace: true,

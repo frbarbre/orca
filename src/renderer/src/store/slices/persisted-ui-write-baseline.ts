@@ -24,6 +24,8 @@ export type PersistedUIWriteBaseline = {
   hideTemporaryCheckoutWorkspaces?: boolean
   worktreeTags?: string[]
   worktreeTagFilter?: string[]
+  worktreeLinearProjectFilter?: string[]
+  alwaysShowPrimaryWorktree?: boolean
   worktreeTagColors?: Record<string, string>
   hideWorkspacesFromOtherDevices: boolean
   alwaysShowDefaultBranchWorkspace: boolean
@@ -59,6 +61,8 @@ const PERSISTED_UI_WRITE_BASELINE_FIELD_SET = {
   hideTemporaryCheckoutWorkspaces: true,
   worktreeTags: true,
   worktreeTagFilter: true,
+  worktreeLinearProjectFilter: true,
+  alwaysShowPrimaryWorktree: true,
   worktreeTagColors: true,
   hideWorkspacesFromOtherDevices: true,
   alwaysShowDefaultBranchWorkspace: true,
@@ -111,7 +115,8 @@ function writeFieldEqual(field: keyof PersistedUIWriteBaseline, a: unknown, b: u
   if (
     field === 'visibleWorkspaceHostIds' ||
     field === 'worktreeTags' ||
-    field === 'worktreeTagFilter'
+    field === 'worktreeTagFilter' ||
+    field === 'worktreeLinearProjectFilter'
   ) {
     return a === b || (Array.isArray(a) && Array.isArray(b) && stringArrayEqual(a, b))
   }

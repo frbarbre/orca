@@ -35,6 +35,8 @@ export function buildVisibleWorktreeOptionsFromState(
     hideDetachedHeadWorkspaces: state.hideDetachedHeadWorkspaces,
     hideTemporaryCheckoutWorkspaces: state.hideTemporaryCheckoutWorkspaces,
     worktreeTagFilter: state.worktreeTagFilter,
+    worktreeLinearProjectFilter: state.worktreeLinearProjectFilter,
+    alwaysShowPrimaryWorktree: state.alwaysShowPrimaryWorktree,
     hideWorkspacesFromOtherDevices: state.hideWorkspacesFromOtherDevices,
     pairedDeviceIdsByEnvironment: state.hideWorkspacesFromOtherDevices
       ? getPairedDeviceIdsByEnvironment(

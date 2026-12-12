@@ -40,6 +40,7 @@ import { SpaceWindowStatePublisher } from './components/workspace-space/SpaceWin
 import { PlainSshTerminalPanels } from './components/plain-ssh-terminal/PlainSshTerminalPanels'
 import { installActiveWorktreeRemovalSuccessor } from './lib/active-worktree-removal-successor'
 import { installSettingsTransferCliBridge } from './hooks/ipc-events/settings-transfer-cli-ipc-bridge'
+import { installWorktreeLinearProjectSync } from './lib/worktree-linear-project-sync'
 
 function App(): React.JSX.Element {
   const layout = useAppChromeLayout()
@@ -63,6 +64,8 @@ function App(): React.JSX.Element {
   useEffect(() => installActiveWorktreeRemovalSuccessor(), [])
   // Fork: `orca settings export|import` run here, through the Settings screen's code.
   useEffect(() => installSettingsTransferCliBridge(), [])
+  // Fork: saves each worktree's Linear project for the sidebar's Linear project filter.
+  useEffect(() => installWorktreeLinearProjectSync(), [])
 
   // Portaled sheets/dialogs live outside .app-layout and need root offsets to clear Windows/Linux controls.
   useEffect(() => {

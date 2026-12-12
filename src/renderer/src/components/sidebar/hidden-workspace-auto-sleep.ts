@@ -52,6 +52,7 @@ export function selectHiddenAwakeWorktreeIds(state: AppState, nowMs: number): st
     hideDetachedHeadWorkspaces: false,
     hideTemporaryCheckoutWorkspaces: false,
     worktreeTagFilter: [],
+    worktreeLinearProjectFilter: [],
     hideWorkspacesFromOtherDevices: true,
     pairedDeviceIdsByEnvironment: getPairedDeviceIdsByEnvironment(
       state.runtimeEnvironments,

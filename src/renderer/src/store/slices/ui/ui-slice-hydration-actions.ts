@@ -147,6 +147,8 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
           hideTemporaryCheckoutWorkspaces: ui.hideTemporaryCheckoutWorkspaces === true,
           worktreeTags: normalizeWorktreeTags(ui.worktreeTags),
           worktreeTagFilter: normalizeWorktreeTags(ui.worktreeTagFilter),
+          worktreeLinearProjectFilter: normalizeWorktreeTags(ui.worktreeLinearProjectFilter),
+          alwaysShowPrimaryWorktree: ui.alwaysShowPrimaryWorktree === true,
           worktreeTagColors: normalizeWorktreeTagColors(ui.worktreeTagColors),
           hideWorkspacesFromOtherDevices: ui.hideWorkspacesFromOtherDevices === true,
           // Why !== false: profiles written before #8873 have no key, and they are

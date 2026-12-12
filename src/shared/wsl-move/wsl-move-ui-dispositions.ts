@@ -101,6 +101,8 @@ export const UI_STATE_GLOBAL_FIELDS = [
   'hideTemporaryCheckoutWorkspaces',
   'worktreeTags',
   'worktreeTagFilter',
+  'worktreeLinearProjectFilter',
+  'alwaysShowPrimaryWorktree',
   'worktreeTagColors',
   'hideWorkspacesFromOtherDevices',
   'alwaysShowDefaultBranchWorkspace',

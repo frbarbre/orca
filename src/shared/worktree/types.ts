@@ -10,6 +10,7 @@ import type { WorktreeIdentity } from './identity'
 import type { WorktreeScanFailureKind } from '../worktree-scan-failure'
 import type { PendingReviewComment } from '../github/pending-review-comment'
 import type { SmartTier } from '../sidebar-list/sort-stamps'
+import type { WorktreeLinearProject } from './worktree-linear-project'
 
 export type WorkspaceAttachmentOrigin = {
   kind: 'observed'
@@ -162,6 +163,8 @@ export type Worktree = {
   priorWorktreeIds?: string[]
   workspaceStatus?: WorkspaceStatus
   tags?: string[]
+  /** Fork: null once the linked issue is known to sit outside any project. */
+  linearProject?: WorktreeLinearProject | null
   diffComments?: DiffComment[]
   agentNotes?: DiffComment[]
   /** Review comments queued locally, not yet submitted to the provider. */

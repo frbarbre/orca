@@ -2416,6 +2416,33 @@ mapper now keeps its `icon` too.
 | `components/linear-project-icon.tsx`                                                    | Linear project icon → emoji or glyph.                              |
 | `src/main/linear/mappers.ts` (+ test)                                                   | `icon` on the issue's project summary.                             |
 
+### 98. Show only Linear projects, and always show the primary worktree
+
+Workspace options → Filters gains two rows after "Show only tags":
+
+- **Show only Linear projects** lists every project the worktrees' linked issues belong to, each
+  with its Linear icon, so a project appears as soon as a worktree from it does. Picking one or more
+  shows only worktrees whose linked issue is in one of them. The list cannot come from the
+  renderer's Linear issue cache: a filtered-out card never renders, so it never fetches. Instead
+  `installWorktreeLinearProjectSync` (mounted in `App.tsx`) reads every linked issue, hidden or not,
+  and saves its project on the worktree's metadata as `linearProject` (`null` for an issue outside
+  any project). The saved project names the issue it came from and is ignored once the worktree
+  links another. It rereads on worktree changes and, at most every 10 minutes, on window focus.
+- **Always show primary worktree** keeps each project's main worktree visible whatever the row
+  filters hide (tags, Linear projects, the hide switches). The repository and host choices still
+  apply, since they pick which projects are on screen. Unlike upstream's "Except default branch",
+  which only exempts it from "Hide sleeping".
+
+| File                                                                                                                                        | What is ours                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `src/shared/worktree/worktree-linear-project.ts` (+ test)                                                                                   | The saved project, its matching, the known-projects list and write diffing.                   |
+| `src/shared/worktree/types.ts`, `meta-types.ts`, `src/main/ipc/worktree-metadata-merge.ts`                                                  | `linearProject` on the worktree and its metadata.                                             |
+| `src/renderer/src/lib/worktree-linear-project-sync.ts` (+ test), one effect in `App.tsx`                                                    | The sync.                                                                                     |
+| `sidebar/fork-visible-worktree-filters.ts`, one call in `compute-visible-worktrees.ts` (+ `visible-worktree-linear-project-filter.test.ts`) | The tag and project filters and the primary exemption; the tag filter moved here.             |
+| `sidebar/worktree-linear-project-filter-rows.tsx`, `worktree-linear-project-filter-actions.ts`                                              | The menu rows; toggle and reveal.                                                             |
+| UI slice, persisted UI, settings transfer, WSL move, client-ui params, list/kanban hooks, `use-filters.ts`, `sidebar-filter-actions.ts`     | `worktreeLinearProjectFilter` and `alwaysShowPrimaryWorktree`, alongside `worktreeTagFilter`. |
+| `tests/e2e/worktree-linear-project-filter.spec.ts`                                                                                          | The menu flow.                                                                                |
+
 ## Verify
 
 Verify runs on GitHub, not locally: `fork-verify.yml` runs it on every pull request against `main`,

@@ -9,7 +9,7 @@ import { selectVisibleSidebarWorktrees } from '../../../../shared/sidebar-list/v
 import { buildDesktopWorkspaceRowFactReader } from './desktop-workspace-row-facts'
 import { sidebarWorkspaceRowFilters } from './sidebar-filter-actions'
 import { isTemporaryCheckoutWorkspace } from './temporary-checkout-workspace'
-import { worktreeMatchesTagFilter } from '../../../../shared/worktree/worktree-tags'
+import { applyForkWorktreeFilters } from './fork-visible-worktree-filters'
 import { getLineageAncestorIndex, getSortedWorktreeRankIndex } from './visible-worktree-indexes'
 
 // Separate store binding avoids attention-slice import cycles; shared builders retain the filter rules.
@@ -28,6 +28,8 @@ export type VisibleWorktreeOptions = {
   hideDetachedHeadWorkspaces: boolean
   hideTemporaryCheckoutWorkspaces?: boolean
   worktreeTagFilter?: readonly string[]
+  worktreeLinearProjectFilter?: readonly string[]
+  alwaysShowPrimaryWorktree?: boolean
   hideWorkspacesFromOtherDevices: boolean
   pairedDeviceIdsByEnvironment: ReadonlyMap<string, string>
   alwaysShowDefaultBranchWorkspace?: boolean
@@ -54,10 +56,10 @@ export function computeVisibleWorktrees(
   if (opts.hideTemporaryCheckoutWorkspaces) {
     rows = rows.filter((w) => !isTemporaryCheckoutWorkspace(w))
   }
-  const tagFilter = opts.worktreeTagFilter ?? []
-  if (tagFilter.length > 0) {
-    rows = rows.filter((w) => worktreeMatchesTagFilter(w, tagFilter))
-  }
+  const filters = sidebarWorkspaceRowFilters(opts)
+  const facts = buildDesktopWorkspaceRowFactReader(opts)
+  const fork = applyForkWorktreeFilters(rows, opts, filters, facts)
+  rows = fork.rows
   const rankByKey = getSortedWorktreeRankIndex(sortedKeys)
   const keyOf = opts.sortedByHostIdentity
     ? getWorktreeHostIdentity
@@ -66,13 +68,13 @@ export function computeVisibleWorktrees(
     rows,
     ancestorByIdentity: getLineageAncestorIndex(worktreesByRepo),
     rankOf: (worktree) => rankByKey.get(keyOf(worktree)),
-    filters: sidebarWorkspaceRowFilters(opts),
-    facts: buildDesktopWorkspaceRowFactReader(opts),
+    filters,
+    facts,
     worktreeLineageById: opts.worktreeLineageById,
     filterRepoIds: opts.filterRepoIds,
     injectLineageAncestors: opts.injectLineageAncestors,
     preserveLineageParentOrder: opts.preserveLineageParentOrder,
-    forcedVisibleWorktreeIds: opts.forcedVisibleWorktreeIds
+    forcedVisibleWorktreeIds: fork.forcedVisibleWorktreeIds
   })
 }
 

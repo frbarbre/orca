@@ -68,7 +68,7 @@ import { searchWorkspaceEmojiShortcodes } from '@/lib/workspace-emoji-shortcodes
 import type { LinearProjectSummary } from '../../../shared/linear/project-types'
 
 // Linear's own icon artwork is not public, so each named icon maps to its closest lucide glyph.
-const NAMED_ICONS: Record<string, LucideIcon> = {
+const NAMED_ICONS: Partial<Record<string, LucideIcon>> = {
   activity: Activity,
   book: BookOpen,
   robot: Bot,
@@ -181,7 +181,7 @@ function resolveLinearProjectIcon(icon: string | undefined): ResolvedProjectIcon
   if (/\p{Extended_Pictographic}/u.test(trimmed)) {
     return { kind: 'emoji', emoji: trimmed }
   }
-  const Icon: LucideIcon | undefined = NAMED_ICONS[trimmed.toLowerCase().replace(/[^a-z]/g, '')]
+  const Icon = NAMED_ICONS[trimmed.toLowerCase().replace(/[^a-z]/g, '')]
   return Icon ? { kind: 'glyph', name: trimmed, Icon } : DEFAULT_ICON
 }
 

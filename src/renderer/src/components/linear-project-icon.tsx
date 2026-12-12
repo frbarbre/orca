@@ -181,7 +181,7 @@ function resolveLinearProjectIcon(icon: string | undefined): ResolvedProjectIcon
   if (/\p{Extended_Pictographic}/u.test(trimmed)) {
     return { kind: 'emoji', emoji: trimmed }
   }
-  const Icon = NAMED_ICONS[trimmed.toLowerCase().replace(/[^a-z]/g, '')]
+  const Icon: LucideIcon | undefined = NAMED_ICONS[trimmed.toLowerCase().replace(/[^a-z]/g, '')]
   return Icon ? { kind: 'glyph', name: trimmed, Icon } : DEFAULT_ICON
 }
 

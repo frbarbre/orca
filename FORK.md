@@ -2308,8 +2308,7 @@ group-focus keys (`tabGroup.focus*`, ⌘⌥+arrow) move between them.
 So the prompts work from any agent session, including one driven from a phone, Orca writes them as
 skills into `~/.claude/skills` and `~/.agents/skills`: `orca-commit-and-push`, `orca-create-pr`,
 `orca-ready-for-review` (start a new agent in the current worktree with that prompt) and
-`orca-review-pr`, `orca-rereview-pr` (check out the pull request in a new worktree and start the
-review agent there). Each carries the prompt as edited under Automations, with Create PR's Source
+`orca-review-pr`, `orca-rereview-pr` (start the review agent in the pull request's worktree). Each carries the prompt as edited under Automations, with Create PR's Source
 Control settings (global, not per-project) filled in, and launches the review inbox's agent.
 
 - `src/shared/workspace-action-skills.ts` (+ test) builds them; `use-workspace-action-skills-sync.ts`
@@ -2317,6 +2316,9 @@ Control settings (global, not per-project) filled in, and launches the review in
   `src/main/workspace-action-skills/write-workspace-action-skills.ts` (+ test) writes them.
 - A skill folder is only written when absent or marked `.orca-generated`, so a folder of the same
   name that you made yourself is left alone.
+- The review skills reuse a worktree already linked to the pull request (`linkedPR`, or a GitHub PR
+  in `linkedItems`), fast-forwarded to its head, and create `review-<number>` only when none is.
+  Creating one each time left duplicates like `review-4875-v2`, each with its own backend running.
 - `orca-quick-fix` is for a small fix that skips the draft-and-review loop: it files a Linear issue,
   creates a worktree linked to it and tagged `Handmade`, and starts the agent there with the Quick fix
   prompt (Automations → Top bar actions), which fixes it red/green, opens a ready pull request and

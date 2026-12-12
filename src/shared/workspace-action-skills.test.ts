@@ -95,4 +95,21 @@ describe('buildWorkspaceActionSkills', () => {
       expect(content).toContain('orca agent launch --agent claude --worktree id:<worktree.id>')
     }
   })
+
+  it('reuses a worktree already linked to the pull request instead of creating another', () => {
+    const skills = buildWorkspaceActionSkills(cloneDefaultWorkspaceStatusRuleConfig(), PR_DEFAULTS)
+    for (const content of [
+      skillByName(skills, 'orca-review-pr'),
+      skillByName(skills, 'orca-rereview-pr')
+    ]) {
+      const lookup = content.indexOf('orca worktree list --repo path:')
+      const create = content.indexOf('orca worktree create')
+      expect(lookup).toBeGreaterThan(-1)
+      expect(lookup).toBeLessThan(create)
+      expect(content).toContain('.linkedPR == $n')
+      expect(content).toContain('.provider == "github" and .type == "pr" and .number == $n')
+      expect(content).toContain('git -C <worktree.path> merge --ff-only orca-review-<number>')
+      expect(content).toContain('Only when no worktree matches')
+    }
+  })
 })

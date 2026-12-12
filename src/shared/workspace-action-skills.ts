@@ -53,7 +53,7 @@ const REVIEW_VARIABLE_SOURCES: Record<string, string> = {
   repo: '`gh repo view --json nameWithOwner -q .nameWithOwner`',
   sinceCommit:
     'the commit of your latest review on it: `gh api repos/<repo>/pulls/<number>/reviews --paginate --jq \'[.[] | select(.user.login == "<you>")] | last | .commit_id\'` with `<repo>` from `gh repo view --json nameWithOwner -q .nameWithOwner` and `<you>` from `gh api user -q .login`; with no earlier review, `baseRefName`',
-  worktreePath: '`worktree.path` from the `orca worktree create` result'
+  worktreePath: '`worktree.path` from step 3'
 }
 
 const LINEAR_CREATE_LOOKUP = 'the `orca linear create` result'
@@ -211,18 +211,21 @@ function buildReviewSkill(
     : config.reviewInbox.promptTemplate
   const title = rereview ? 'Re-review a pull request' : 'Review a pull request'
   const description = rereview
-    ? `Check out a pull request you reviewed before in a new Orca worktree and start an agent there with Orca's re-review prompt. Use when the user asks to re-review a pull request or runs /${name} <number or URL>.`
-    : `Check out a pull request in a new Orca worktree and start an agent there with Orca's review prompt. Use when the user asks to review a pull request or runs /${name} <number or URL>.`
+    ? `Start an agent with Orca's re-review prompt in the Orca worktree of a pull request you reviewed before, reusing the one already linked to it or checking it out in a new one. Use when the user asks to re-review a pull request or runs /${name} <number or URL>.`
+    : `Start an agent with Orca's review prompt in a pull request's Orca worktree, reusing the one already linked to it or checking it out in a new one. Use when the user asks to review a pull request or runs /${name} <number or URL>.`
   const content = `${frontmatter(name, description)}
 # ${title}
 
 ${GENERATED_NOTE}
 
-Do not review it yourself. Hand it to a new agent in its own worktree. The user names the pull request by number or URL; ask if they did not.
+Do not review it yourself. Hand it to a new agent in the pull request's worktree. The user names the pull request by number or URL; ask if they did not.
 
 1. Look it up: \`gh pr view <number or URL> --json number,title,author,url,headRefName,baseRefName\`. Run it, and the commands below, from a checkout of the pull request's repository.
 2. Fetch its head into a local branch: \`git fetch origin +pull/<number>/head:orca-review-<number>\`.
-3. Create the worktree: \`orca worktree create --name review-<number> --base-branch orca-review-<number> --pr <number> --no-parent --json\`. Keep \`worktree.id\` and \`worktree.path\` from the result.
+3. Reuse a worktree that is already linked to the pull request. List them:
+   \`orca worktree list --repo path:"$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" --json | jq -r --argjson n <number> '.result.worktrees[] | select(.linkedPR == $n or any(.linkedItems[]?; .provider == "github" and .type == "pr" and .number == $n)) | "\\(.id)\\t\\(.path)"'\`
+   Each line is \`worktree.id\`, a tab, then \`worktree.path\`. With several, take the one named \`review-<number>\`, else the first. Bring it up to the pull request's head with \`git -C <worktree.path> merge --ff-only orca-review-<number>\`; if that fails, leave the worktree as it is and say so in your reply.
+   Only when no worktree matches, create one: \`orca worktree create --name review-<number> --base-branch orca-review-<number> --pr <number> --no-parent --json\`. Keep \`worktree.id\` and \`worktree.path\` from the result.
 4. Fill in the prompt below, replacing each placeholder:
 ${variableList(template, REVIEW_VARIABLE_SOURCES)}
 5. Write the filled-in prompt to a temporary file and launch the agent with it:

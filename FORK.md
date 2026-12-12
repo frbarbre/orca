@@ -2336,7 +2336,9 @@ any of them.
   the match and toggle rules.
 - Right-click → Tags (`WorktreeTagsMenuItems.tsx`) toggles a tag on every selected worktree and has a
   "New tag…" field. Tags made there are kept in the persisted UI field `worktreeTags`, so they stay
-  listed after the last worktree drops them; the known list is those plus every tag in use.
+  listed after the last worktree drops them; the known list is those plus every tag in use. Tags
+  written over RPC (`worktree.create` / `worktree.set`, so the CLI) join that list too, through
+  `rememberWorktreeTags`; main's UI broadcast rehydrates it in the renderer.
 - The filter is the persisted UI field `worktreeTagFilter`, threaded beside
   `hideTemporaryCheckoutWorkspaces` (section 9) everywhere that flag goes, and applied in
   `compute-visible-worktrees.ts`. Clear filters and revealing a hidden worktree both lift it

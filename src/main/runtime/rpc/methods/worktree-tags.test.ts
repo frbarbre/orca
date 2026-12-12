@@ -21,6 +21,70 @@ function makeRequest(method: string, params?: unknown): RpcRequest {
 const passthroughDedupe = <T>(_repo: string, _id: string | undefined, run: () => Promise<T>) =>
   run()
 
+function uiState(worktreeTags?: string[]) {
+  let ui: { worktreeTags?: string[] } = worktreeTags ? { worktreeTags } : {}
+  return {
+    getUIState: vi.fn(() => ui),
+    updateUIState: vi.fn((updates: { worktreeTags?: string[] }) => {
+      ui = { ...ui, ...updates }
+      return ui
+    })
+  }
+}
+
+describe('tags from the CLI join the created-tag list', () => {
+  it('remembers a new tag from worktree.create, keeping the tags already made', async () => {
+    const runtime = {
+      getRuntimeId: () => 'test-runtime',
+      dedupeWorktreeCreate: passthroughDedupe,
+      showRepo: vi.fn().mockResolvedValue(repo),
+      createManagedWorktree: vi.fn().mockResolvedValue({ worktree: { id: 'wt-new' } }),
+      updateManagedWorktreeMeta: vi.fn().mockResolvedValue({ id: 'wt-new' }),
+      ...uiState(['review'])
+    } as unknown as OrcaRuntimeService
+    const dispatcher = new RpcDispatcher({ runtime, methods: WORKTREE_METHODS })
+
+    await dispatcher.dispatch(
+      makeRequest('worktree.create', { repo: 'repo-1', name: 'feature', tags: ['Handmade'] })
+    )
+
+    expect(runtime.updateUIState).toHaveBeenCalledExactlyOnceWith({
+      worktreeTags: ['review', 'Handmade']
+    })
+  })
+
+  it('remembers a new tag from worktree.set', async () => {
+    const runtime = {
+      getRuntimeId: () => 'test-runtime',
+      dedupeWorktreeCreate: passthroughDedupe,
+      updateManagedWorktreeMeta: vi.fn().mockResolvedValue({ id: 'wt-1' }),
+      ...uiState()
+    } as unknown as OrcaRuntimeService
+    const dispatcher = new RpcDispatcher({ runtime, methods: WORKTREE_METHODS })
+
+    await dispatcher.dispatch(makeRequest('worktree.set', { worktree: 'id:wt-1', tags: ['spike'] }))
+
+    expect(runtime.updateUIState).toHaveBeenCalledExactlyOnceWith({ worktreeTags: ['spike'] })
+  })
+
+  it('writes nothing when every tag is already known, whatever its case', async () => {
+    const runtime = {
+      getRuntimeId: () => 'test-runtime',
+      dedupeWorktreeCreate: passthroughDedupe,
+      updateManagedWorktreeMeta: vi.fn().mockResolvedValue({ id: 'wt-1' }),
+      ...uiState(['Handmade'])
+    } as unknown as OrcaRuntimeService
+    const dispatcher = new RpcDispatcher({ runtime, methods: WORKTREE_METHODS })
+
+    await dispatcher.dispatch(
+      makeRequest('worktree.set', { worktree: 'id:wt-1', tags: ['handmade'] })
+    )
+    await dispatcher.dispatch(makeRequest('worktree.set', { worktree: 'id:wt-1', tags: [] }))
+
+    expect(runtime.updateUIState).not.toHaveBeenCalled()
+  })
+})
+
 describe('worktree tags over RPC', () => {
   it('tags a worktree right after worktree.create makes it', async () => {
     const runtime = {
@@ -28,7 +92,8 @@ describe('worktree tags over RPC', () => {
       dedupeWorktreeCreate: passthroughDedupe,
       showRepo: vi.fn().mockResolvedValue(repo),
       createManagedWorktree: vi.fn().mockResolvedValue({ worktree: { id: 'wt-new' } }),
-      updateManagedWorktreeMeta: vi.fn().mockResolvedValue({ id: 'wt-new' })
+      updateManagedWorktreeMeta: vi.fn().mockResolvedValue({ id: 'wt-new' }),
+      ...uiState()
     } as unknown as OrcaRuntimeService
     const dispatcher = new RpcDispatcher({ runtime, methods: WORKTREE_METHODS })
 
@@ -55,7 +120,8 @@ describe('worktree tags over RPC', () => {
       dedupeWorktreeCreate: passthroughDedupe,
       showRepo: vi.fn().mockResolvedValue(repo),
       createManagedWorktree: vi.fn().mockResolvedValue({ worktree: { id: 'wt-new' } }),
-      updateManagedWorktreeMeta: vi.fn()
+      updateManagedWorktreeMeta: vi.fn(),
+      ...uiState()
     } as unknown as OrcaRuntimeService
     const dispatcher = new RpcDispatcher({ runtime, methods: WORKTREE_METHODS })
 
@@ -68,7 +134,8 @@ describe('worktree tags over RPC', () => {
     const runtime = {
       getRuntimeId: () => 'test-runtime',
       dedupeWorktreeCreate: passthroughDedupe,
-      updateManagedWorktreeMeta: vi.fn().mockResolvedValue({ id: 'wt-1' })
+      updateManagedWorktreeMeta: vi.fn().mockResolvedValue({ id: 'wt-1' }),
+      ...uiState()
     } as unknown as OrcaRuntimeService
     const dispatcher = new RpcDispatcher({ runtime, methods: WORKTREE_METHODS })
 

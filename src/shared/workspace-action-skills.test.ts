@@ -47,14 +47,16 @@ describe('buildWorkspaceActionSkills', () => {
     expect(content).not.toContain('{{draftMode}}')
   })
 
-  it('files a Linear issue and hands the quick fix to an agent in a new Handmade worktree', () => {
+  it('files a Linear issue and hands the quick fix to an agent in a new Quick Fix worktree', () => {
     const config = cloneDefaultWorkspaceStatusRuleConfig()
     config.reviewInbox.agent = 'codex'
     const content = skillByName(buildWorkspaceActionSkills(config, PR_DEFAULTS), 'orca-quick-fix')
     expect(content).toContain('orca linear create --title <title>')
     expect(content).toContain(
-      'orca worktree create --name <identifier> --linear-issue <identifier> --tag Handmade --no-parent --agent codex'
+      `orca worktree create --name <identifier> --linear-issue <identifier> --tag 'Quick Fix' --no-parent --agent codex`
     )
+    expect(content).toContain('its own Quick Fix-tagged worktree')
+    expect(content).not.toContain('Handmade')
     expect(content).toContain('`{{fix}}`')
     expect(content).toContain('`{{linearIssue}}`')
     expect(content).toContain('gh pr merge')

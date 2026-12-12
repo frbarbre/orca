@@ -67,12 +67,11 @@ const QUICK_VARIABLE_SOURCES: Record<string, string> = {
     "the repository's default branch (`gh repo view --json defaultBranchRef -q .defaultBranchRef.name`)"
 }
 
-const QUICK_TAG = 'Handmade'
-
 type QuickSkillSpec = {
   name: WorkspaceActionSkillName
   promptId: WorkspaceActionPromptId
   title: string
+  tag: string
   work: string
   outcome: string
 }
@@ -82,6 +81,7 @@ const QUICK_SKILLS: readonly QuickSkillSpec[] = [
     name: 'orca-quick-fix',
     promptId: 'quickFix',
     title: 'Quick fix',
+    tag: 'Quick Fix',
     work: 'fix',
     outcome: 'fixes it test-first, opens a ready pull request and turns on auto-merge'
   },
@@ -89,6 +89,7 @@ const QUICK_SKILLS: readonly QuickSkillSpec[] = [
     name: 'orca-quick-start',
     promptId: 'quickStart',
     title: 'Quick start',
+    tag: 'Handmade',
     work: 'task',
     outcome: 'does it test-first and opens a ready pull request, leaving the merge to you'
   }
@@ -240,12 +241,13 @@ ${template.trim()}
 }
 
 function buildQuickSkill(
-  { name, promptId, title, work, outcome }: QuickSkillSpec,
+  { name, promptId, title, tag, work, outcome }: QuickSkillSpec,
   config: WorkspaceActionSkillConfig,
   prDefaults: WorkspaceActionSkillPrDefaults
 ): WorkspaceActionSkill {
   const template = renderWithPrDefaults(config, promptId, prDefaults)
-  const description = `File a Linear issue for a small ${work} and hand it to a new Orca agent in its own ${QUICK_TAG}-tagged worktree, which ${outcome}. Use when the user asks for a ${title.toLowerCase()} or runs /${name} <what to do>.`
+  const tagArg = /\s/.test(tag) ? `'${tag}'` : tag
+  const description = `File a Linear issue for a small ${work} and hand it to a new Orca agent in its own ${tag}-tagged worktree, which ${outcome}. Use when the user asks for a ${title.toLowerCase()} or runs /${name} <what to do>.`
   const content = `${frontmatter(name, description)}
 # ${title}
 
@@ -257,7 +259,7 @@ Do not do the ${work} yourself. File it in Linear and hand it to a new agent in 
 2. Fill in the prompt below, replacing each placeholder:
 ${variableList(template, QUICK_VARIABLE_SOURCES)}
 3. Write the filled-in prompt to a temporary file and create the worktree with the agent in it, using the issue identifier in lowercase for \`--name\`:
-   \`orca worktree create --name <identifier> --linear-issue <identifier> --tag ${QUICK_TAG} --no-parent --agent ${config.reviewInbox.agent} --prompt "$(cat <file>)" --json\`
+   \`orca worktree create --name <identifier> --linear-issue <identifier> --tag ${tagArg} --no-parent --agent ${config.reviewInbox.agent} --prompt "$(cat <file>)" --json\`
 4. Reply with the Linear issue URL, the worktree path (\`worktree.path\`) and the agent handle (\`launch.outcome.handle\`), and stop. Do not wait for the ${work}.
 
 ## Prompt

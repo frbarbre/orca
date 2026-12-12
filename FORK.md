@@ -2320,11 +2320,12 @@ Control settings (global, not per-project) filled in, and launches the review in
   in `linkedItems`), fast-forwarded to its head, and create `review-<number>` only when none is.
   Creating one each time left duplicates like `review-4875-v2`, each with its own backend running.
 - `orca-quick-fix` is for a small fix that skips the draft-and-review loop: it files a Linear issue,
-  creates a worktree linked to it and tagged `Handmade`, and starts the agent there with the Quick fix
+  creates a worktree linked to it and tagged `Quick Fix`, and starts the agent there with the Quick fix
   prompt (Automations → Top bar actions), which fixes it red/green, opens a ready pull request and
   turns on auto-merge.
-- `orca-quick-start` does the same with the Quick start prompt but leaves auto-merge off, for work
-  you want to look at before it lands. Both are built from `QUICK_SKILLS`.
+- `orca-quick-start` does the same with the Quick start prompt and a `Handmade` tag but leaves
+  auto-merge off, for work you want to look at before it lands. Both are built from `QUICK_SKILLS`,
+  which sets each one's tag so the sidebar's tag filter can tell them apart.
 
 ### 94. Worktree tags and "Show only tags"
 

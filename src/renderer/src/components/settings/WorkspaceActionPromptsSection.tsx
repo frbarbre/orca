@@ -21,6 +21,8 @@ function promptLabel(id: WorkspaceActionPromptId): string {
       return translate('auto.components.settings.workspaceActions.review', 'Review')
     case 'quickFix':
       return translate('auto.components.settings.workspaceActions.quickFix', 'Quick fix')
+    case 'quickStart':
+      return translate('auto.components.settings.workspaceActions.quickStart', 'Quick start')
   }
 }
 

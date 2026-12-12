@@ -2321,6 +2321,8 @@ Control settings (global, not per-project) filled in, and launches the review in
   creates a worktree linked to it and tagged `Handmade`, and starts the agent there with the Quick fix
   prompt (Automations → Top bar actions), which fixes it red/green, opens a ready pull request and
   turns on auto-merge.
+- `orca-quick-start` does the same with the Quick start prompt but leaves auto-merge off, for work
+  you want to look at before it lands. Both are built from `QUICK_SKILLS`.
 
 ### 94. Worktree tags and "Show only tags"
 

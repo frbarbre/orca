@@ -5,7 +5,8 @@ export const WORKSPACE_ACTION_PROMPT_IDS = [
   'createPullRequest',
   'readyForReview',
   'reviewPullRequest',
-  'quickFix'
+  'quickFix',
+  'quickStart'
 ] as const
 
 export type WorkspaceActionPromptId = (typeof WORKSPACE_ACTION_PROMPT_IDS)[number]
@@ -21,6 +22,7 @@ export const WORKSPACE_ACTION_PROMPT_VARIABLES = [
   'prInstructions',
   'templateRule',
   'fix',
+  'task',
   'linearIssue',
   'linearIssueUrl'
 ] as const
@@ -70,6 +72,16 @@ ${REVIEW_AGENT_NOTE_INSTRUCTION}`,
 - {{templateRule}}
 {{prInstructions}}
 - Turn on auto-merge with gh pr merge --auto, using a merge method the repository allows.
+
+Reply with the pull request URL and the red and green test runs.`,
+  quickStart: `Quick start for {{linearIssue}} ({{linearIssueUrl}}): {{task}}
+
+- Work test-first: write a test that shows the missing behaviour or the problem, run it and confirm it fails for the right reason, then make the smallest change that turns it green and run it again.
+- Keep the change focused on this task.
+- Commit with a clear message that follows the repository's conventions and push the branch, setting its upstream.
+- Open the pull request against {{baseRef}} ready for review (not a draft) with gh pr create, and link {{linearIssue}} in it.
+- {{templateRule}}
+{{prInstructions}}
 
 Reply with the pull request URL and the red and green test runs.`
 }

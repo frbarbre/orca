@@ -12738,6 +12738,7 @@
           "ready": "Ready for review",
           "review": "Review",
           "quickFix": "Quick fix",
+          "quickStart": "Quick start",
           "title": "Top bar actions",
           "description": "Prompts for the buttons beside the right sidebar toggle. Supports {{branch}}, {{baseRef}}, {{worktreePath}}, {{prNumber}}, {{prUrl}}, {{prTitle}}, {{draftMode}}, {{templateRule}} and {{prInstructions}}. Resolve conflicts uses the Source Control conflict template. Clear a box to go back to the built-in prompt."
         }

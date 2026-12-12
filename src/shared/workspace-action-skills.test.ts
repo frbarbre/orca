@@ -64,6 +64,22 @@ describe('buildWorkspaceActionSkills', () => {
     expect(content).not.toContain('{{templateRule}}')
   })
 
+  it('files a Linear issue and hands the quick start to a Handmade worktree without auto-merge', () => {
+    const config = cloneDefaultWorkspaceStatusRuleConfig()
+    config.reviewInbox.agent = 'codex'
+    const content = skillByName(buildWorkspaceActionSkills(config, PR_DEFAULTS), 'orca-quick-start')
+    expect(content).toContain('orca linear create --title <title>')
+    expect(content).toContain(
+      'orca worktree create --name <identifier> --linear-issue <identifier> --tag Handmade --no-parent --agent codex'
+    )
+    expect(content).toContain('`{{task}}`')
+    expect(content).toContain('`{{linearIssue}}`')
+    expect(content).toContain('ready for review (not a draft)')
+    expect(content).toContain('Keep the title short.')
+    expect(content).not.toContain('gh pr merge')
+    expect(content).not.toContain('auto-merge')
+  })
+
   it('checks a pull request out in a new worktree for both review prompts', () => {
     const config = cloneDefaultWorkspaceStatusRuleConfig()
     config.reviewInbox.rereviewPromptTemplate = 'Again: {{title}} since {{sinceCommit}}.'

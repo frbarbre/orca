@@ -72,4 +72,26 @@ describe('mapLinearIssue', () => {
       ]
     })
   })
+
+  it("keeps the project's Linear icon and color for the card's project row", async () => {
+    const issue = {
+      id: 'issue-1',
+      identifier: 'LIN-1',
+      title: 'In a project',
+      url: 'https://linear.app/acme/issue/LIN-1',
+      priority: 0,
+      updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+      project: Promise.resolve({
+        id: 'project-1',
+        name: 'Staff Tooling',
+        url: 'https://linear.app/acme/project/staff-tooling',
+        color: '#95a2b3',
+        icon: ':church:'
+      })
+    }
+
+    await expect(mapLinearIssue(issue as never, { includeProject: true })).resolves.toMatchObject({
+      project: { id: 'project-1', name: 'Staff Tooling', color: '#95a2b3', icon: ':church:' }
+    })
+  })
 })

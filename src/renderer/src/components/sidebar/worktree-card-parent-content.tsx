@@ -5,6 +5,7 @@ import { getWorkspaceAttachments } from '../../../../shared/workspace-attachment
 import { WorktreeCardHeader } from './worktree-card-header'
 import { WorktreeCardMetaRow } from './worktree-card-meta-row'
 import { WorktreeCardLinearTitle } from './worktree-card-linear-title'
+import { WorktreeCardLinearProject } from './worktree-card-linear-project'
 import { WorktreeCardWorkspaceStatus } from './worktree-card-workspace-status'
 import { WorktreeCardDetailsHover } from './WorktreeCardMeta'
 import { WorktreeCardPortsDetails } from './WorktreeCardPorts'
@@ -89,6 +90,11 @@ export function WorktreeCardParentContent({
       <WorktreeCardLinearTitle
         enabled={card.showLinearTitle}
         title={linearIssue?.title}
+        tooltipEnabled={!hasHoverDetails}
+      />
+      <WorktreeCardLinearProject
+        enabled={card.showLinearProject}
+        project={linearIssue?.project}
         tooltipEnabled={!hasHoverDetails}
       />
     </div>

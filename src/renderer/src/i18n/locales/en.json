@@ -5833,6 +5833,7 @@
           "cli": "Orca CLI",
           "workspaceOptions": "Workspace options",
           "linearTitle": "Linear title",
+          "linearProject": "Linear project",
           "prAuthor": "PR author",
           "stack": "Stack",
           "prDiff": "PR diff",

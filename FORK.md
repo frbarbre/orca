@@ -2396,6 +2396,24 @@ or review prompt can also be named by the skill it writes (`SKILL_BY_ACTION_PROM
 re-sync and no reload is needed. Resetting a global source control template also drops its legacy
 instruction (and `commitMessageAi.customPrompt`), because load-time migration would re-apply it.
 
+### 97. Linear project on workspace cards
+
+Card display → "Linear project" adds a line under the card with the linked issue's Linear project,
+drawn with the project's own icon. Off by default. Linear returns the icon as an emoji shortcode
+(`:church:`, resolved through the workspace-emoji emojibase table), a named icon (`Page`, mapped to
+the closest lucide glyph in the project colour, because Linear's artwork is not public), or nothing
+(a cube in the project colour). The card's existing Linear fetch already loads the project; the
+mapper now keeps its `icon` too.
+
+| File                                                                                    | What is ours                                                       |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `src/shared/ui-chrome-types.ts`, `src/shared/worktree/card-properties.ts`               | `'linear-project'` in the union and in `WORKTREE_CARD_PROPERTIES`. |
+| `sidebar/fork-card-property-options.ts`                                                 | The menu option.                                                   |
+| `sidebar/use-worktree-card-controller.ts`                                               | `showLinearProject`, and fetching for it.                          |
+| `sidebar/worktree-card-parent-content.tsx`, `worktree-card-linear-project.tsx` (+ test) | The row.                                                           |
+| `components/linear-project-icon.tsx`                                                    | Linear project icon → emoji or glyph.                              |
+| `src/main/linear/mappers.ts` (+ test)                                                   | `icon` on the issue's project summary.                             |
+
 ## Verify
 
 Verify runs on GitHub, not locally: `fork-verify.yml` runs it on every pull request against `main`,

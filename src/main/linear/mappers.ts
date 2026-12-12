@@ -90,7 +90,8 @@ export async function mapLinearIssue(
           id: project.id,
           name: project.name,
           url: project.url ?? undefined,
-          color: project.color ?? undefined
+          color: project.color ?? undefined,
+          icon: project.icon ?? undefined
         }
       : undefined,
     subIssues,

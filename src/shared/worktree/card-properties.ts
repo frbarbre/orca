@@ -49,6 +49,7 @@ export const WORKTREE_CARD_PROPERTIES = [
   'issue',
   'linear-issue',
   'linear-title',
+  'linear-project',
   'jira-issue',
   'pr',
   'pr-author',

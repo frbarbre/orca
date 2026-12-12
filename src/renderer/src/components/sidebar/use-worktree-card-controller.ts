@@ -48,6 +48,7 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
     ports: showPorts
   } = foundation.cardDetails
   const showLinearTitle = foundation.cardProps.includes('linear-title')
+  const showLinearProject = foundation.cardProps.includes('linear-project')
   const showPrAuthor = foundation.cardProps.includes('pr-author')
   const showStack = foundation.cardProps.includes('stack')
   const showWorkspaceStatus = foundation.cardProps.includes('workspace-status')
@@ -90,7 +91,7 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
     showIssue,
     issueCacheKey: review.issueCacheKey,
     fetchIssue: foundation.fetchIssue,
-    showLinearIssue: showLinearIssue || showLinearTitle,
+    showLinearIssue: showLinearIssue || showLinearTitle || showLinearProject,
     linearSourceContext: review.linearSourceContext,
     linearWorkspaceId: review.linearWorkspaceId,
     fetchLinearIssue: foundation.fetchLinearIssue
@@ -181,6 +182,7 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
     showIssue,
     showLinearIssue,
     showLinearTitle,
+    showLinearProject,
     showPrAuthor,
     showStack,
     prStack,

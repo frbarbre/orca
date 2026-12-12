@@ -17,6 +17,18 @@ const FORK_CARD_DISPLAY_OPTIONS: { after: WorktreeCardProperty; option: CardDisp
     }
   },
   {
+    after: 'linear-issue',
+    option: {
+      id: 'linear-project',
+      get label() {
+        return translate(
+          'auto.components.sidebar.SidebarWorkspaceOptionsMenu.linearProject',
+          'Linear project'
+        )
+      }
+    }
+  },
+  {
     after: 'jira-issue',
     option: {
       id: 'workspace-status',

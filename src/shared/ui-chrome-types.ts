@@ -39,6 +39,8 @@ export type WorktreeCardProperty =
   | 'issue'
   | 'linear-issue'
   | 'linear-title'
+  // Fork: the linked Linear issue's project, with its Linear icon.
+  | 'linear-project'
   | 'pr-author'
   // Fork: the PR's position in its GitHub stack.
   | 'stack'

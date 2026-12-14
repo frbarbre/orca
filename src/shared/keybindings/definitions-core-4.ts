@@ -64,12 +64,23 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
   },
   {
     id: 'terminal.toggleNativeChat',
-    title: 'Switch between Chat UI and terminal',
+    title: 'Cycle agent view (terminal, Chat UI, Claude web)',
     group: 'Chat',
     scope: 'terminal',
     conflictGroups: ['global', 'tabs', 'terminal', 'chat', 'fileExplorer'],
     implicitDefaultYields: true,
-    searchKeywords: ['shortcut', 'chat', 'chat ui', 'native chat', 'terminal', 'toggle', 'switch'],
+    searchKeywords: [
+      'shortcut',
+      'chat',
+      'chat ui',
+      'native chat',
+      'terminal',
+      'toggle',
+      'switch',
+      'cycle',
+      'view',
+      'claude web'
+    ],
     defaultBindings: platformBindings(['Mod+Shift+J'])
   },
   {

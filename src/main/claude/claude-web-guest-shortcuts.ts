@@ -24,9 +24,13 @@ type ClaudeWebGuest = {
 // Why only these: terminal/editor/browser-page chords would act on surfaces the page covers,
 // and the page's own editing keys (copy, paste, undo) belong to none of these scopes.
 const APP_SCOPES: ReadonlySet<KeybindingScope> = new Set(['global', 'tabs'])
-const APP_ACTION_IDS = KEYBINDING_DEFINITIONS.filter((definition) =>
-  APP_SCOPES.has(definition.scope)
-).map((definition) => definition.id)
+const APP_ACTION_IDS = [
+  ...KEYBINDING_DEFINITIONS.filter((definition) => APP_SCOPES.has(definition.scope)).map(
+    (definition) => definition.id
+  ),
+  // Fork: the page shows an agent view, so the view cycle chord must leave it like an app chord.
+  'terminal.toggleNativeChat' as const
+]
 const MODIFIER_KEYS = new Set(['Meta', 'Control', 'Alt', 'Shift'])
 
 const installedGuests = new WeakSet<object>()

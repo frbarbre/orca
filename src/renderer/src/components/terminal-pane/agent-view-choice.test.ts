@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { applyAgentViewChoice } from './agent-view-choice'
+import { applyAgentViewChoice, nextAgentView } from './agent-view-choice'
 import { claudeWebView } from './claude-web-view-state'
 
 const LEAF = '11111111-1111-4111-8111-111111111111'
@@ -60,5 +60,26 @@ describe('applyAgentViewChoice', () => {
   it('choosing Claude web shows the Claude pane', () => {
     applyAgentViewChoice({ next: 'claude-web', tabId: 'tab-1', claudeLeafId: LEAF, isChat: false })
     expect(claudeWebView.leafIdFor('tab-1')).toBe(LEAF)
+  })
+})
+
+describe('nextAgentView', () => {
+  const all = { chat: true, claudeWeb: true }
+
+  it('cycles terminal, Chat UI, Claude web and back to terminal', () => {
+    expect(nextAgentView('terminal', all)).toBe('chat')
+    expect(nextAgentView('chat', all)).toBe('claude-web')
+    expect(nextAgentView('claude-web', all)).toBe('terminal')
+  })
+
+  it('skips the views the tab cannot show', () => {
+    expect(nextAgentView('terminal', { chat: false, claudeWeb: true })).toBe('claude-web')
+    expect(nextAgentView('claude-web', { chat: false, claudeWeb: true })).toBe('terminal')
+    expect(nextAgentView('terminal', { chat: true, claudeWeb: false })).toBe('chat')
+    expect(nextAgentView('chat', { chat: true, claudeWeb: false })).toBe('terminal')
+  })
+
+  it('has nowhere to go when only the terminal is available', () => {
+    expect(nextAgentView('terminal', { chat: false, claudeWeb: false })).toBeNull()
   })
 })

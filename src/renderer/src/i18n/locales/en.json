@@ -21059,7 +21059,7 @@
       "terminalExpandPane": "Expand / collapse pane",
       "terminalSetTitle": "Set Title…",
       "chatFind": "Find in chat",
-      "terminalToggleNativeChat": "Switch between Chat UI and terminal",
+      "terminalToggleNativeChat": "Cycle agent view (terminal, Chat UI, Claude web)",
       "sidebarChildWorkspacesToggle": "Toggle Child Workspaces",
       "terminalClearPaneTitle": "Clear Pane Title",
       "terminalClosePane": "Close active pane",

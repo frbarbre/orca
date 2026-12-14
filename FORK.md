@@ -817,7 +817,13 @@ has not been reported yet after a reload. With the web view over a tab's only pa
 browser profile's partition, so a claude.ai login in Orca's browser carries over. A split or pane
 move reparents the pane container and reloads the page.
 
-There is no toolbar; switching back is the View submenu, or the button on the error card.
+There is no toolbar; switching back is the View submenu, the button on the error card, or the
+agent view shortcut. `terminal.toggleNativeChat` (⌘⇧J, now titled "Cycle agent view") cycles
+terminal → Chat UI → Claude web → terminal, skipping views the tab cannot show
+(`nextAgentView` in `agent-view-choice.ts`, applied by `use-native-chat-toggle-shortcut.ts` through
+`applyAgentViewChoice`), so an agent without Claude web still just toggles. The page used to swallow
+the chord because it is `terminal`-scoped; `claude-web-guest-shortcuts.ts` now forwards it like an
+app chord.
 Keyboard: the cover carries `native-chat-pane-shell`, the "terminal is covered" marker, so the
 hidden terminal's paste/copy/focus handlers stand aside. Edit ▸ Paste pastes straight into a focused
 `<webview>` the focused window hosts (`app-menu-paste-item.ts`) — before, it went to the renderer,
@@ -877,6 +883,8 @@ and in `src/renderer/src/components/terminal-pane/`: `claude-web-view-state.ts` 
 | `src/renderer/src/components/terminal-pane/TerminalContextMenu.tsx`                                                              | The optional `claudeWeb*` props; `<AgentViewSubmenu>` replaces upstream's chat toggle when the tab is known.                                                                                                                                   |
 | `src/renderer/src/components/tab-bar/SortableTabContextMenu.tsx`                                                                 | `<AgentViewSubmenu>` replaces upstream's "Switch to chat/terminal view" item.                                                                                                                                                                  |
 | `src/renderer/src/components/native-chat/use-native-chat-context-menu.tsx` (+ test), `NativeChatResolvedView.tsx`                | The optional `agentView` argument: a terminal-backed chat's right-click menu shows `<AgentViewSubmenu>` instead of "Switch to terminal view". Structured chats keep their menu.                                                                |
+| `src/renderer/src/components/native-chat/use-native-chat-toggle-shortcut.ts` (+ `.cycle.test.ts`)                                | The shortcut cycles through `nextAgentView` instead of calling `toggleTabViewMode` directly.                                                                                                                                                   |
+| `definitions-core-4.ts`, `keybinding-title-copy.ts`, `en.json`, the two shortcut docs pages                                      | `terminal.toggleNativeChat`'s title "Cycle agent view (terminal, Chat UI, Claude web)" and its extra search keywords.                                                                                                                          |
 | `SortableTabContextMenu.test.tsx`, `SortableTab.rename-shortcut.test.tsx`, `register-core-handlers.test.ts`                      | Store fields / module mocks for the above; re-apply after taking upstream's test.                                                                                                                                                              |
 
 ### 19. Send a note in three key presses

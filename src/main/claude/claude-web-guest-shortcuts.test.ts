@@ -159,6 +159,15 @@ describe('installClaudeWebGuestShortcuts', () => {
     ])
   })
 
+  it('hands the agent view cycle chord to the renderer, so the page cannot keep it', () => {
+    const { send, replayed } = install()
+
+    expect(send({ key: 'J', code: 'KeyJ', meta: true, shift: true })).toBe(true)
+    expect(replayed.map((key) => [key.type, key.code, key.metaKey, key.shiftKey])).toEqual([
+      ['keydown', 'KeyJ', true, true]
+    ])
+  })
+
   it('installs once per guest', () => {
     const { guest, listenerCount } = install()
     installClaudeWebGuestShortcuts(

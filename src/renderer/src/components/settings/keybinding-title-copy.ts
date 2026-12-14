@@ -144,7 +144,10 @@ const STATIC_TITLE_COPY = {
   'terminal.setTitle': () => translate('keybindings.title.terminalSetTitle', 'Set Title…'),
   'chat.find': () => translate('keybindings.title.chatFind', 'Find in chat'),
   'terminal.toggleNativeChat': () =>
-    translate('keybindings.title.terminalToggleNativeChat', 'Switch between Chat UI and terminal'),
+    translate(
+      'keybindings.title.terminalToggleNativeChat',
+      'Cycle agent view (terminal, Chat UI, Claude web)'
+    ),
   'sidebar.childWorkspaces.toggle': () =>
     translate('keybindings.title.sidebarChildWorkspacesToggle', 'Toggle Child Workspaces'),
   'terminal.clearPaneTitle': () =>

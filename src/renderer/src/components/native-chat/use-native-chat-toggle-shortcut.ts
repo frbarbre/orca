@@ -25,6 +25,12 @@ import {
   resolveNativeChatActiveLayoutLeafId
 } from './native-chat-leaf-routing'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/app-keyboard-router'
+import {
+  applyAgentViewChoice,
+  nextAgentView,
+  type AgentView
+} from '../terminal-pane/agent-view-choice'
+import { claudeWebView, findClaudeWebLeafId } from '../terminal-pane/claude-web-view-state'
 
 export function resolveNativeChatToggleShortcutDetectedAgent({
   terminalTabId,
@@ -118,21 +124,36 @@ export function useNativeChatToggleShortcut(worktreeId: string, isWorktreeActive
         tabWideFallbackSafe && terminalTab
           ? resolveNativeChatTabAgentEvidence(terminalTab, tab)
           : null
-      if (
-        !canToggleNativeChat({
-          contentType: 'terminal',
-          launchAgent: detectedAgent || !tabWideFallbackSafe ? null : terminalTab?.launchAgent,
-          detectedAgent,
-          resolvedAgent: detectedAgent ? null : titleFallbackAgent,
-          nativeChatTranscriptIsLocalReadable: isNativeChatTranscriptLocalReadable(
-            getConnectionIdFromState(state, worktreeId)
-          ),
-          isChatViewMode: tab.viewMode === 'chat'
-        })
-      ) {
+      const isChat = tab.viewMode === 'chat'
+      const canChat = canToggleNativeChat({
+        contentType: 'terminal',
+        launchAgent: detectedAgent || !tabWideFallbackSafe ? null : terminalTab?.launchAgent,
+        detectedAgent,
+        resolvedAgent: detectedAgent ? null : titleFallbackAgent,
+        nativeChatTranscriptIsLocalReadable: isNativeChatTranscriptLocalReadable(
+          getConnectionIdFromState(state, worktreeId)
+        ),
+        isChatViewMode: isChat
+      })
+      const webLeafId = claudeWebView.leafIdFor(tab.entityId)
+      const activeLeafId = resolveNativeChatActiveLayoutLeafId(terminalLayout)
+      const claudeLeafId =
+        webLeafId ??
+        (activeLeafId || tabWideFallbackSafe
+          ? findClaudeWebLeafId(state, tab.entityId, activeLeafId)
+          : null)
+      const current: AgentView = webLeafId ? 'claude-web' : isChat ? 'chat' : 'terminal'
+      const next = nextAgentView(current, { chat: canChat, claudeWeb: claudeLeafId !== null })
+      if (!next) {
         return
       }
-      state.toggleTabViewMode(tab.id)
+      applyAgentViewChoice({
+        next,
+        tabId: tab.entityId,
+        claudeLeafId,
+        isChat,
+        onToggleChat: () => state.toggleTabViewMode(tab.id)
+      })
       e.preventDefault()
       e.stopImmediatePropagation()
     }

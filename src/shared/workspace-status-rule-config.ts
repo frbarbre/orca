@@ -1,6 +1,4 @@
-import { isTuiAgent } from './tui-agent-config'
 import { REVIEW_AGENT_NOTE_INSTRUCTION } from './agent-note-prompt'
-import type { TuiAgent } from './tui-agent'
 import type { WorkspaceStatus } from './worktree/types'
 import {
   WORKSPACE_ACTION_PROMPT_IDS,
@@ -40,7 +38,6 @@ export const REVIEW_AGENT_VIEWS: readonly ReviewAgentView[] = [
 
 export type WorkspaceStatusRuleReviewInbox = {
   enabled: boolean
-  agent: TuiAgent
   view: ReviewAgentView
   promptTemplate: string
   /** Used instead when the pull request comes back after a review you already sent. */
@@ -139,7 +136,6 @@ export function cloneDefaultWorkspaceStatusRuleConfig(): WorkspaceStatusRuleConf
     skillOverrides: {},
     reviewInbox: {
       enabled: false,
-      agent: 'claude',
       view: 'chat',
       promptTemplate: DEFAULT_REVIEW_PROMPT_TEMPLATE,
       rereviewPromptTemplate: DEFAULT_REREVIEW_PROMPT_TEMPLATE
@@ -209,7 +205,6 @@ function sanitizeReviewInbox(value: unknown): WorkspaceStatusRuleReviewInbox {
   }
   return {
     enabled: raw.enabled === true,
-    agent: isTuiAgent(raw.agent) ? raw.agent : defaults.agent,
     view: REVIEW_AGENT_VIEWS.find((view) => view === raw.view) ?? defaults.view,
     promptTemplate:
       typeof raw.promptTemplate === 'string' && raw.promptTemplate.trim()

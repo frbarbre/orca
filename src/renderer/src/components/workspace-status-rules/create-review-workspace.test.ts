@@ -60,6 +60,9 @@ vi.mock('@/lib/launch-agent-background-session', () => ({
 vi.mock('@/i18n/i18n', () => ({
   translate: (_key: string, fallback: string) => fallback
 }))
+vi.mock('@/lib/resolve-workspace-default-agent', () => ({
+  resolveWorkspaceDefaultAgent: async () => 'codex'
+}))
 vi.mock('./open-review-workspace-layout', () => ({
   openReviewWorkspaceLayout: mocks.openReviewWorkspaceLayout
 }))
@@ -112,7 +115,9 @@ describe('createReviewWorkspace', () => {
       setup: SETUP,
       defaultTabs: undefined
     })
-    expect(mocks.launchAgentBackgroundSession).toHaveBeenCalled()
+    expect(mocks.launchAgentBackgroundSession).toHaveBeenCalledWith(
+      expect.objectContaining({ agent: 'codex', worktreeId: 'wt-1' })
+    )
   })
 
   describe('the reviewing view', () => {

@@ -5,6 +5,9 @@ const mocks = vi.hoisted(() => ({ launch: vi.fn(), view: vi.fn(), layout: vi.fn(
 vi.mock('@/lib/launch-agent-background-session', () => ({
   launchAgentBackgroundSession: mocks.launch
 }))
+vi.mock('@/lib/resolve-workspace-default-agent', () => ({
+  resolveWorkspaceDefaultAgent: async () => 'codex'
+}))
 vi.mock('./apply-review-agent-view', () => ({ applyReviewAgentView: mocks.view }))
 vi.mock('./open-review-workspace-layout', () => ({ openReviewWorkspaceLayout: mocks.layout }))
 vi.mock('@/store', () => ({
@@ -77,7 +80,6 @@ describe('launchSelfReviewAgents', () => {
       ...cloneDefaultWorkspaceStatusRuleConfig(),
       reviewInbox: {
         ...cloneDefaultWorkspaceStatusRuleConfig().reviewInbox,
-        agent: 'codex' as const,
         view: 'terminal' as const,
         promptTemplate: 'Review #{{prNumber}} on {{branch}} against {{baseRef}}.'
       }

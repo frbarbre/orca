@@ -1,6 +1,7 @@
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import { launchAgentBackgroundSession } from '@/lib/launch-agent-background-session'
+import { resolveWorkspaceDefaultAgent } from '@/lib/resolve-workspace-default-agent'
 import { translate } from '@/i18n/i18n'
 import type { ReviewStatusSnapshot } from '../../../../shared/github/review-status-snapshot-types'
 import type { WorkspaceStatusRuleConfig } from '../../../../shared/workspace-status-rule-config'
@@ -42,7 +43,7 @@ export async function launchSelfReviewAgents(
     }
     try {
       const launched = await launchAgentBackgroundSession({
-        agent: config.reviewInbox.agent,
+        agent: await resolveWorkspaceDefaultAgent(worktree.id),
         worktreeId: worktree.id,
         prompt: renderWorkspaceStatusRulePrompt(
           config.reviewInbox.promptTemplate,

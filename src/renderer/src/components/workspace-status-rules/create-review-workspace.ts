@@ -2,6 +2,7 @@ import { useAppStore } from '@/store'
 import { runtimeTargetForRepoOwner } from '@/lib/repo-runtime-owner'
 import { resolveGitHubPrStartPointForRepo } from '@/lib/github-pr-start-point'
 import { launchAgentBackgroundSession } from '@/lib/launch-agent-background-session'
+import { resolveWorkspaceDefaultAgent } from '@/lib/resolve-workspace-default-agent'
 import { ensureHooksConfirmed } from '@/lib/ensure-hooks-confirmed'
 import { launchWorktreeBackgroundTerminals } from '@/lib/launch-worktree-background-terminals'
 import { markReviewedCommit } from '@/lib/reviewed-commit-bases'
@@ -116,7 +117,7 @@ export async function createReviewWorkspace(
       ? await pinInterdiffBase(created.worktree, sinceReviewCommit, pr)
       : ''
     const launched = await launchAgentBackgroundSession({
-      agent: config.reviewInbox.agent,
+      agent: await resolveWorkspaceDefaultAgent(created.worktree.id),
       worktreeId: created.worktree.id,
       // Why a second template: a re-request is a different job from a first read — the
       // question is what the author did about what you already said.

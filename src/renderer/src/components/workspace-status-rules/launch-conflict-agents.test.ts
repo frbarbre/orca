@@ -5,6 +5,9 @@ const mocks = vi.hoisted(() => ({ launch: vi.fn() }))
 vi.mock('@/lib/launch-agent-background-session', () => ({
   launchAgentBackgroundSession: mocks.launch
 }))
+vi.mock('@/lib/resolve-workspace-default-agent', () => ({
+  resolveWorkspaceDefaultAgent: async () => 'codex'
+}))
 vi.mock('@/store', () => ({
   useAppStore: {
     getState: () => ({
@@ -74,7 +77,7 @@ describe('launchConflictAgents', () => {
     const call = mocks.launch.mock.calls[0]?.[0]
     expect(call).toMatchObject({
       worktreeId: 'wt',
-      agent: 'claude',
+      agent: 'codex',
       launchSource: 'conflict_resolution'
     })
     expect(call.prompt).toContain('git fetch origin main')

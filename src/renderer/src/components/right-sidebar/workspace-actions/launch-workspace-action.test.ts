@@ -17,6 +17,9 @@ vi.mock('@/lib/launch-agent-background-session', () => ({
   launchAgentBackgroundSession: mocks.launch
 }))
 vi.mock('@/lib/focus-terminal-tab-surface', () => ({ focusTerminalTabSurface: vi.fn() }))
+vi.mock('@/lib/resolve-workspace-default-agent', () => ({
+  resolveWorkspaceDefaultAgent: async () => 'codex'
+}))
 const github = vi.hoisted(() => ({
   merge: vi.fn(async () => ({ ok: true })),
   autoMerge: vi.fn(async () => ({ ok: true })),
@@ -40,7 +43,7 @@ vi.mock('@/store', () => ({
           instructionsByOperation: { pullRequest: 'Titles use feat(scope):' }
         }
       },
-      workspaceStatusRules: { actionPrompts: {}, reviewInbox: { agent: 'claude' } },
+      workspaceStatusRules: { actionPrompts: {}, reviewInbox: {} },
       gitConflictOperationByWorktree: {},
       fetchPRForBranch: github.fetchPRForBranch,
       setActiveTab: mocks.setActiveTab,
@@ -76,7 +79,7 @@ describe('launchWorkspaceAction', () => {
     await launchWorkspaceAction('primary')
 
     const call = mocks.launch.mock.calls[0]?.[0]
-    expect(call).toMatchObject({ agent: 'claude', worktreeId: 'wt', title: 'Create PR' })
+    expect(call).toMatchObject({ agent: 'codex', worktreeId: 'wt', title: 'Create PR' })
     expect(call.prompt).toContain('targeting main')
     expect(call.prompt).toContain('as a draft')
     expect(call.prompt).toContain('Titles use feat(scope):')

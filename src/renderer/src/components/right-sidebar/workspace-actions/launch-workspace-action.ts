@@ -2,6 +2,7 @@ import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import { launchAgentBackgroundSession } from '@/lib/launch-agent-background-session'
 import { focusTerminalTabSurface } from '@/lib/focus-terminal-tab-surface'
+import { resolveWorkspaceDefaultAgent } from '@/lib/resolve-workspace-default-agent'
 import { translate } from '@/i18n/i18n'
 import {
   buildResolveConflictsPrompt,
@@ -194,7 +195,7 @@ export async function launchWorkspaceAction(kind: WorkspaceActionLaunch): Promis
           )
   try {
     const launched = await launchAgentBackgroundSession({
-      agent: state.workspaceStatusRules.reviewInbox.agent,
+      agent: await resolveWorkspaceDefaultAgent(context.worktree.id),
       worktreeId: context.worktree.id,
       prompt,
       launchSource: 'unknown',

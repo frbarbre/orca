@@ -24,7 +24,6 @@ export const WorkspaceStatusRules = z.object({
   onResolved: z.enum(['delete', 'none']),
   reviewInbox: z.object({
     enabled: z.boolean(),
-    agent: z.string(),
     promptTemplate: z.string()
   }),
   handledPullRequests: z.array(z.string()),

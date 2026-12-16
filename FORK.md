@@ -2475,6 +2475,12 @@ setting, and refuses when none is set rather than guessing. `worktree create` wi
 starts no agent. The §93 skills and the `{{agent}}` placeholder of §99 overrides now write
 `default` (`DEFAULT_AGENT_CLI_VALUE`), so they follow Settings › Agents without a resync.
 
+The agents Orca starts itself follow it too. `reviewInbox.agent` had no picker and stayed `claude`,
+yet it chose the agent for the top bar actions, review workspaces, Self review and Conflicts. It is
+gone from the config and the RPC schema (a stored value is dropped on load), and those four launches
+call `resolveWorkspaceDefaultAgent` (`src/renderer/src/lib/`), which picks the agent a new tab in that
+workspace would get. Switching between Claude and Codex is now one setting: the default agent.
+
 ## Verify
 
 Verify runs on GitHub, not locally: `fork-verify.yml` runs it on every pull request against `main`,

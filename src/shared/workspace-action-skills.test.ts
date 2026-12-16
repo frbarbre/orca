@@ -27,7 +27,6 @@ describe('buildWorkspaceActionSkills', () => {
 
   it('writes an overridden skill in place of the base one, filling in its prompt and agent', () => {
     const config = cloneDefaultWorkspaceStatusRuleConfig()
-    config.reviewInbox.agent = 'codex'
     config.actionPrompts = { quickFix: 'Fix {{fix}} for {{linearIssue}}.' }
     config.skillOverrides = {
       'orca-quick-fix':
@@ -52,10 +51,9 @@ describe('buildWorkspaceActionSkills', () => {
     expect(createPr?.content).toBe(createPr?.base)
   })
 
-  it('carries the edited prompt and launches the default agent in this worktree, not the review inbox one', () => {
+  it('carries the edited prompt and launches the default agent in this worktree', () => {
     const config = cloneDefaultWorkspaceStatusRuleConfig()
     config.actionPrompts = { readyForReview: 'Polish #{{prNumber}} on {{branch}} then mark it.' }
-    config.reviewInbox.agent = 'codex'
     const content = skillByName(
       buildWorkspaceActionSkills(config, PR_DEFAULTS),
       'orca-ready-for-review'
@@ -80,7 +78,6 @@ describe('buildWorkspaceActionSkills', () => {
 
   it('files a Linear issue and hands the quick fix to an agent in a new Quick Fix worktree', () => {
     const config = cloneDefaultWorkspaceStatusRuleConfig()
-    config.reviewInbox.agent = 'codex'
     const content = skillByName(buildWorkspaceActionSkills(config, PR_DEFAULTS), 'orca-quick-fix')
     expect(content).toContain('orca linear create --title <title>')
     expect(content).toContain(
@@ -99,7 +96,6 @@ describe('buildWorkspaceActionSkills', () => {
 
   it('files a Linear issue and hands the quick start to a Handmade worktree without auto-merge', () => {
     const config = cloneDefaultWorkspaceStatusRuleConfig()
-    config.reviewInbox.agent = 'codex'
     const content = skillByName(buildWorkspaceActionSkills(config, PR_DEFAULTS), 'orca-quick-start')
     expect(content).toContain('orca linear create --title <title>')
     expect(content).toContain(

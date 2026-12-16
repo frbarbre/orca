@@ -109,7 +109,7 @@ describe('normalizeWorkspaceStatusRuleConfig', () => {
     expect(normalizeWorkspaceStatusRuleConfig({}).ledgerVersion).toBe(1)
   })
 
-  it('ignores the removed seeded flag without losing the rest', () => {
+  it('ignores the removed seeded flag and agent without losing the rest', () => {
     const config = normalizeWorkspaceStatusRuleConfig({
       ...cloneDefaultWorkspaceStatusRuleConfig(),
       reviewInbox: { enabled: true, agent: 'claude', promptTemplate: 'x', seeded: true }
@@ -117,6 +117,7 @@ describe('normalizeWorkspaceStatusRuleConfig', () => {
 
     expect(config.reviewInbox.enabled).toBe(true)
     expect('seeded' in config.reviewInbox).toBe(false)
+    expect('agent' in config.reviewInbox).toBe(false)
   })
 
   it('keeps the new-workspace column with the time it was chosen', () => {

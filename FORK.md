@@ -2481,6 +2481,18 @@ gone from the config and the RPC schema (a stored value is dropped on load), and
 call `resolveWorkspaceDefaultAgent` (`src/renderer/src/lib/`), which picks the agent a new tab in that
 workspace would get. Switching between Claude and Codex is now one setting: the default agent.
 
+### 101. Auto-merge from the workspace menu, stacks included
+
+A workspace's right-click menu toggles auto-merge for its open PR (`WorktreeAutoMergeMenuItem.tsx`).
+Outside a stack it flips GitHub's own auto-merge, or "Merge when ready" behind a merge queue, through
+the same call as the Checks panel. GitHub has no auto-merge for stacked PRs (`enablePRAutoMerge`
+refuses them, and `gh stack merge` has no `--auto`), so for a stacked PR Orca arms it itself: the
+armed PR is kept per workspace in local storage (`lib/stack-auto-merge-arming.ts`), and
+`useStackAutoMergeWatch` refreshes the PR every minute and merges through it once every unmerged PR
+up to it is Ready by the stack map's rule (`resolveGitHubPRStackAutoMergeStep`). Merging a mid-stack PR
+lands the ones below and leaves the ones above open. The stack is disarmed once it merges, is queued,
+a PR in it closes, or the branch's PR changes. Orca must be running for an armed stack to merge.
+
 ## Verify
 
 Verify runs on GitHub, not locally: `fork-verify.yml` runs it on every pull request against `main`,

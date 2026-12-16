@@ -30,6 +30,7 @@ import { useCodexSharedSettingsNotice } from '../components/terminal-pane/codex-
 import { useVisibleReviewRefreshReporting } from './use-visible-review-refresh-reporting'
 import { useVisibleHostedReviewRefresh } from './use-visible-hosted-review-refresh'
 import { useCiTriageWatch } from './use-ci-triage-watch'
+import { useStackAutoMergeWatch } from './use-stack-auto-merge-watch'
 import { useProfileStateSaveDelayNotice } from './use-profile-state-save-delay-notice'
 
 /** Keep subscriptions above surfaces that unmount or never appear on Landing. */
@@ -53,6 +54,7 @@ export function useAppShellServices(): void {
   useVisibleReviewRefreshReporting()
   useVisibleHostedReviewRefresh({ enabled: workspaceSessionReady })
   useCiTriageWatch({ enabled: workspaceSessionReady })
+  useStackAutoMergeWatch({ enabled: workspaceSessionReady })
   useTerminalViewerColorPublication()
   useAutomationDispatchEvents()
   useWorkspaceStatusRulePoller()

@@ -1062,6 +1062,10 @@
       }
     },
     "lib": {
+      "stackAutoMerge": {
+        "merged": "Auto-merging the stack through #{{pr}}",
+        "failed": "Could not auto-merge the stack through #{{pr}}: {{error}}"
+      },
       "agent": {
         "catalog": {
           "5dff448636": "OpenClaw",
@@ -5988,6 +5992,9 @@
           "503ec0f8e6": "New group from project",
           "3350101edb": "Copy Path",
           "copyWorktreeName": "Copy Worktree Name",
+          "enableAutoMerge": "Enable auto-merge",
+          "disableAutoMerge": "Disable auto-merge",
+          "stackAutoMergeArmed": "Orca will merge the stack through #{{pr}} once it is ready",
           "f4475537d8": "Delete",
           "f5ac91531d": "Remove Project from Orca",
           "b42391d8bf": "Deleting…",

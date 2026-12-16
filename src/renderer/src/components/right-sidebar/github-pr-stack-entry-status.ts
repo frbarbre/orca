@@ -2,6 +2,7 @@ import type {
   GitHubPRStack,
   GitHubPRStackEntry
 } from '../../../../shared/github/pull-request-types'
+import { isGitHubPRStackEntryReady } from '../../../../shared/github/pull-request-stack-auto-merge'
 import { translate } from '@/i18n/i18n'
 
 export type GitHubPRStackEntryTone =
@@ -23,13 +24,7 @@ export function getGitHubPRStackMergeTarget(stack: GitHubPRStack): {
 } | null {
   const entries = stack.entries ?? []
   const open = entries.filter((entry) => entry.state !== 'merged')
-  const ready = open.every(
-    (entry) =>
-      entry.state === 'open' &&
-      entry.inMergeQueue !== true &&
-      entry.mergeStateStatus != null &&
-      READY_MERGE_STATES.has(entry.mergeStateStatus)
-  )
+  const ready = open.every(isGitHubPRStackEntryReady)
   if (entries.length !== stack.size || open.length === 0 || !ready) {
     return null
   }

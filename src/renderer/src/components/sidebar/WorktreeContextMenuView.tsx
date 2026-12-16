@@ -36,6 +36,7 @@ import { useOptionalShortcutLabel } from '@/hooks/useShortcutLabel'
 import type { WorktreeContextMenuModel } from './use-worktree-context-menu-model'
 import { WorktreeStatusMenuItems } from './WorktreeStatusMenuItems'
 import { WorktreeTagsMenuItems } from './WorktreeTagsMenuItems'
+import { WorktreeAutoMergeMenuItem } from './WorktreeAutoMergeMenuItem'
 import { WorktreeContextMenuOverlays } from './WorktreeContextMenuOverlays'
 import {
   WORKTREE_CONTEXT_MENU_SCOPE_ATTR,
@@ -175,6 +176,9 @@ export default function WorktreeContextMenuView({ model }: { model: WorktreeCont
           {!folderWorkspaceId && (
             <WorktreeTagsMenuItems worktrees={activeContextWorktrees} disabled={deletingContext} />
           )}
+          {!isMultiContext && !folderWorkspaceId && repo ? (
+            <WorktreeAutoMergeMenuItem worktree={worktree} repo={repo} disabled={isDeleting} />
+          ) : null}
           <DropdownMenuSeparator />
           {!isMultiContext && (
             <>

@@ -39,7 +39,7 @@ describe('skill override CLI requests', () => {
         name: 'orca-quick-fix',
         overridden: true,
         override: '# Mine\n\nLaunch {{agent}}.',
-        content: '# Mine\n\nLaunch claude.'
+        content: '# Mine\n\nLaunch default.'
       }
     })
   })

@@ -1,4 +1,5 @@
 import type { WorkspaceStatusRuleConfig } from './workspace-status-rule-config'
+import { DEFAULT_AGENT_CLI_VALUE } from './default-agent-cli-value'
 import {
   renderWorkspaceActionPrompt,
   resolveWorkspaceActionPromptTemplate,
@@ -199,7 +200,7 @@ Do not do this work yourself. Hand it to a new agent in this worktree:
 1. Fill in the prompt below, replacing each placeholder:
 ${variableList(template, ACTION_VARIABLE_SOURCES)}
 2. Write the filled-in prompt to a temporary file and launch the agent with it:
-   \`orca agent launch --agent ${config.reviewInbox.agent} --worktree active --prompt "$(cat <file>)" --json\`
+   \`orca agent launch --agent ${DEFAULT_AGENT_CLI_VALUE} --worktree active --prompt "$(cat <file>)" --json\`
 3. Reply with the agent handle (\`launch.outcome.handle\`) and stop. Do not wait for the agent to finish.
 
 ## Prompt
@@ -237,7 +238,7 @@ Do not review it yourself. Hand it to a new agent in the pull request's worktree
 4. Fill in the prompt below, replacing each placeholder:
 ${variableList(template, REVIEW_VARIABLE_SOURCES)}
 5. Write the filled-in prompt to a temporary file and launch the agent with it:
-   \`orca agent launch --agent ${config.reviewInbox.agent} --worktree id:<worktree.id> --prompt "$(cat <file>)" --json\`
+   \`orca agent launch --agent ${DEFAULT_AGENT_CLI_VALUE} --worktree id:<worktree.id> --prompt "$(cat <file>)" --json\`
 6. Reply with the worktree path and the agent handle (\`launch.outcome.handle\`), and stop. Do not wait for the review.
 
 ## Prompt
@@ -266,7 +267,7 @@ Do not do the ${work} yourself. File it in Linear and hand it to a new agent in 
 2. Fill in the prompt below, replacing each placeholder:
 ${variableList(template, QUICK_VARIABLE_SOURCES)}
 3. Write the filled-in prompt to a temporary file and create the worktree with the agent in it, using the issue identifier in lowercase for \`--name\`:
-   \`orca worktree create --name <identifier> --linear-issue <identifier> --tag ${tagArg} --no-parent --agent ${config.reviewInbox.agent} --prompt "$(cat <file>)" --json\`
+   \`orca worktree create --name <identifier> --linear-issue <identifier> --tag ${tagArg} --no-parent --agent ${DEFAULT_AGENT_CLI_VALUE} --prompt "$(cat <file>)" --json\`
 4. Reply with the Linear issue URL, the worktree path (\`worktree.path\`) and the agent handle (\`launch.outcome.handle\`), and stop. Do not wait for the ${work}.
 
 ## Prompt
@@ -299,7 +300,7 @@ export function listWorkspaceActionSkills(
           name,
           overridden: true,
           base: content,
-          content: applyOverride(override, prompt, config.reviewInbox.agent)
+          content: applyOverride(override, prompt, DEFAULT_AGENT_CLI_VALUE)
         }
       : { name, overridden: false, base: content, content }
   })

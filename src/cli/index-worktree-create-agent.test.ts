@@ -253,6 +253,43 @@ describe('orca cli worktree awareness', () => {
     }
   )
 
+  it('starts the host default agent for --agent default', async () => {
+    queueFixtures(
+      callMock,
+      okFixture('req_settings', { settings: { defaultTuiAgent: 'codex' } }),
+      worktreeListFixture([buildWorktree('/tmp/repo', 'main', 'abc', 'repo-1')]),
+      agentLaunchHostFixture(),
+      agentLaunchFixture('repo-1::/tmp/repo/agent-task'),
+      okFixture('req_show', {
+        worktree: buildWorktree('/tmp/repo/agent-task', 'agent-task', 'abc', 'repo-1')
+      })
+    )
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+
+    await main(
+      [
+        'worktree',
+        'create',
+        '--repo',
+        'id:repo-1',
+        '--name',
+        'agent-task',
+        '--agent',
+        'default',
+        '--prompt',
+        'hi',
+        '--json'
+      ],
+      '/tmp/repo/src'
+    )
+
+    expect(callMock).toHaveBeenCalledWith('settings.get')
+    expect(callMock).toHaveBeenCalledWith(
+      'agent.launchReplay',
+      expect.objectContaining({ agent: 'codex', prompt: { text: 'hi', delivery: 'submit' } })
+    )
+  })
+
   it('rejects prompt without agent on worktree.create', async () => {
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
     const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})

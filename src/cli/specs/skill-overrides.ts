@@ -33,7 +33,7 @@ export const SKILL_OVERRIDE_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'name', 'body', 'body-file'],
     notes: [
       NAME_NOTE,
-      'The skill is rewritten right away. {{prompt}} becomes the skill’s prompt from Automations, so orca prompts set still reaches it, and {{agent}} the agent chosen there.',
+      'The skill is rewritten right away. {{prompt}} becomes the skill’s prompt from Automations, so orca prompts set still reaches it, and {{agent}} becomes `default`, so the launch follows your default agent setting.',
       'Start from orca skills override show <name> --base; keep the frontmatter so agents still find the skill.'
     ],
     examples: [

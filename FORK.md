@@ -2317,7 +2317,7 @@ So the prompts work from any agent session, including one driven from a phone, O
 skills into `~/.claude/skills` and `~/.agents/skills`: `orca-commit-and-push`, `orca-create-pr`,
 `orca-ready-for-review` (start a new agent in the current worktree with that prompt) and
 `orca-review-pr`, `orca-rereview-pr` (start the review agent in the pull request's worktree). Each carries the prompt as edited under Automations, with Create PR's Source
-Control settings (global, not per-project) filled in, and launches the review inbox's agent.
+Control settings (global, not per-project) filled in, and launches with `--agent default` (§100).
 
 - `src/shared/workspace-action-skills.ts` (+ test) builds them; `use-workspace-action-skills-sync.ts`
   rebuilds on every change and sends them over `review-status-rules:sync-action-skills`;
@@ -2463,6 +2463,17 @@ RPC methods `skillOverrides.list|get|set` ride the settings transfer relay like 
 answers in `hooks/ipc-events/skill-override-cli-requests.ts` through `setWorkspaceStatusRules`, so the
 skill files re-sync right away. Overrides travel with settings export because they live in the rules.
 `show --base` prints the base skill to start from.
+
+### 100. `--agent default` follows the default agent setting
+
+Skills hard-coded an agent id: the §93 skills baked in the review inbox's agent at sync time, so
+switching your default agent (say from Claude to Codex) left every skill launching the old one.
+`orca agent launch` and `orca worktree create` now take `--agent default`, and `agent launch` uses it
+when `--agent` is left out. `resolveCliAgent` (`src/cli/agent-launch-request.ts`) reads
+`defaultTuiAgent` from the execution host's `settings.get`, so a paired remote host uses its own
+setting, and refuses when none is set rather than guessing. `worktree create` without `--agent` still
+starts no agent. The §93 skills and the `{{agent}}` placeholder of §99 overrides now write
+`default` (`DEFAULT_AGENT_CLI_VALUE`), so they follow Settings › Agents without a resync.
 
 ## Verify
 

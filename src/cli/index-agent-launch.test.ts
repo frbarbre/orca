@@ -117,6 +117,48 @@ describe('orca cli agent launch', () => {
     expect(JSON.parse(String(logSpy.mock.calls[0]?.[0])).result.receipt.reason).toBe('user_default')
   })
 
+  it.each([
+    ['without --agent', []],
+    ['with --agent default', ['--agent', 'default']]
+  ])('starts the host default agent %s', async (_label, agentArgs) => {
+    queueFixtures(
+      callMock,
+      okFixture('req_settings', { settings: { defaultTuiAgent: 'codex' } }),
+      agentLaunchHostFixture(),
+      agentLaunchFixture(WORKTREE_ID)
+    )
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+
+    await main(['agent', 'launch', ...agentArgs, '--worktree', `id:${WORKTREE_ID}`], '/tmp/repo')
+
+    expect(callMock).toHaveBeenCalledWith('agent.launchReplay', {
+      target: { kind: 'existing', worktree: `id:${WORKTREE_ID}` },
+      presentation: 'background',
+      agent: 'codex',
+      launchSource: 'cli',
+      operationId: expect.any(String)
+    })
+  })
+
+  it.each([null, 'blank'])(
+    'refuses --agent default when the host default agent is %s',
+    async (defaultTuiAgent) => {
+      queueFixtures(callMock, okFixture('req_settings', { settings: { defaultTuiAgent } }))
+
+      const output = await runRefused([
+        'agent',
+        'launch',
+        '--agent',
+        'default',
+        '--worktree',
+        `id:${WORKTREE_ID}`
+      ])
+
+      expect(output).toContain('No default agent is set in Orca')
+      expect(launchCalls()).toEqual([])
+    }
+  )
+
   it('switches to the new tab only with --focus', async () => {
     queueFixtures(callMock, agentLaunchHostFixture(), agentLaunchFixture(WORKTREE_ID))
     vi.spyOn(console, 'log').mockImplementation(() => {})

@@ -15,6 +15,7 @@ import { createStructuredAgentSessionOperationId } from '../shared/structured-ag
 import { parseAgentSessionOperationTimestamp } from '../shared/agent-session-host-authority'
 import type { RuntimeStatus } from '../shared/runtime-types'
 import type { TuiAgent } from '../shared/tui-agent'
+import { DEFAULT_AGENT_CLI_VALUE } from '../shared/default-agent-cli-value'
 import { isTuiAgent } from '../shared/tui-agent-config'
 import {
   getOptionalStringFlag,
@@ -57,6 +58,26 @@ export function parseCliAgent(value: string): TuiAgent {
     throw new RuntimeClientError('invalid_argument', `Unknown TUI agent "${value}"`)
   }
   return value
+}
+
+export async function resolveCliAgent(
+  value: string | undefined,
+  client: RuntimeClient
+): Promise<TuiAgent> {
+  if (value !== undefined && value !== DEFAULT_AGENT_CLI_VALUE) {
+    return parseCliAgent(value)
+  }
+  const response = await client.call<{ settings: { defaultTuiAgent?: string | null } }>(
+    'settings.get'
+  )
+  const agent = response.result.settings.defaultTuiAgent
+  if (!isTuiAgent(agent)) {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      'No default agent is set in Orca. Choose one in Settings › Agents, or pass --agent <id>.'
+    )
+  }
+  return agent
 }
 
 export function readCliAgentLaunch(

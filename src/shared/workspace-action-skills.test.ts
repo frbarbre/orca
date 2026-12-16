@@ -35,7 +35,7 @@ describe('buildWorkspaceActionSkills', () => {
     }
     const skills = buildWorkspaceActionSkills(config, PR_DEFAULTS)
     expect(skillByName(skills, 'orca-quick-fix')).toBe(
-      '---\nname: orca-quick-fix\n---\n\nLaunch codex with --tag Mine and Fix {{fix}} for {{linearIssue}}. Keep {{baseRef}}.'
+      '---\nname: orca-quick-fix\n---\n\nLaunch default with --tag Mine and Fix {{fix}} for {{linearIssue}}. Keep {{baseRef}}.'
     )
     expect(skillByName(skills, 'orca-quick-start')).toContain('--tag Handmade')
   })
@@ -46,13 +46,13 @@ describe('buildWorkspaceActionSkills', () => {
     const entries = listWorkspaceActionSkills(config, PR_DEFAULTS)
     const review = entries.find((entry) => entry.name === 'orca-review-pr')
     const createPr = entries.find((entry) => entry.name === 'orca-create-pr')
-    expect(review).toMatchObject({ overridden: true, content: 'Review with claude.' })
+    expect(review).toMatchObject({ overridden: true, content: 'Review with default.' })
     expect(review?.base).toContain('# Review a pull request')
     expect(createPr).toMatchObject({ overridden: false })
     expect(createPr?.content).toBe(createPr?.base)
   })
 
-  it('carries the edited prompt and launches the configured agent in this worktree', () => {
+  it('carries the edited prompt and launches the default agent in this worktree, not the review inbox one', () => {
     const config = cloneDefaultWorkspaceStatusRuleConfig()
     config.actionPrompts = { readyForReview: 'Polish #{{prNumber}} on {{branch}} then mark it.' }
     config.reviewInbox.agent = 'codex'
@@ -64,7 +64,7 @@ describe('buildWorkspaceActionSkills', () => {
     expect(content).toContain('`{{prNumber}}`')
     expect(content).toContain('`{{branch}}`')
     expect(content).not.toContain('`{{prTitle}}`')
-    expect(content).toContain('orca agent launch --agent codex --worktree active')
+    expect(content).toContain('orca agent launch --agent default --worktree active')
   })
 
   it('fills the source control PR settings into the Create PR prompt up front', () => {
@@ -84,7 +84,7 @@ describe('buildWorkspaceActionSkills', () => {
     const content = skillByName(buildWorkspaceActionSkills(config, PR_DEFAULTS), 'orca-quick-fix')
     expect(content).toContain('orca linear create --title <title>')
     expect(content).toContain(
-      `orca worktree create --name <identifier> --linear-issue <identifier> --tag 'Quick Fix' --no-parent --agent codex`
+      `orca worktree create --name <identifier> --linear-issue <identifier> --tag 'Quick Fix' --no-parent --agent default`
     )
     expect(content).toContain('its own Quick Fix-tagged worktree')
     expect(content).not.toContain('Handmade')
@@ -103,7 +103,7 @@ describe('buildWorkspaceActionSkills', () => {
     const content = skillByName(buildWorkspaceActionSkills(config, PR_DEFAULTS), 'orca-quick-start')
     expect(content).toContain('orca linear create --title <title>')
     expect(content).toContain(
-      'orca worktree create --name <identifier> --linear-issue <identifier> --tag Handmade --no-parent --agent codex'
+      'orca worktree create --name <identifier> --linear-issue <identifier> --tag Handmade --no-parent --agent default'
     )
     expect(content).toContain('`{{task}}`')
     expect(content).toContain('`{{linearIssue}}`')
@@ -125,7 +125,7 @@ describe('buildWorkspaceActionSkills', () => {
     for (const content of [review, rereview]) {
       expect(content).toContain('orca worktree create')
       expect(content).toContain('--pr <number>')
-      expect(content).toContain('orca agent launch --agent claude --worktree id:<worktree.id>')
+      expect(content).toContain('orca agent launch --agent default --worktree id:<worktree.id>')
     }
   })
 

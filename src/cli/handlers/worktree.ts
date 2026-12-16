@@ -14,7 +14,7 @@ import {
   annotateOmittedHostScope,
   type WithAnnotatedHostScope
 } from '../omitted-host-scope-selectors'
-import { RuntimeClientError } from '../runtime-client'
+import { RuntimeClientError, type RuntimeClient } from '../runtime-client'
 import {
   getOptionalPositiveIntegerFlag,
   getOptionalStringFlag,
@@ -29,7 +29,7 @@ import {
 } from '../selectors'
 import type { HostScopedWorktreeSelection } from '../caller-host-worktree-selection'
 import type { TuiAgent } from '../../shared/tui-agent'
-import { parseCliAgent, readCliAgentLaunch } from '../agent-launch-request'
+import { readCliAgentLaunch, resolveCliAgent } from '../agent-launch-request'
 import { createWorktreeWithAgent } from './worktree-create-agent-launch'
 import { printLineageSummary } from './worktree-lineage-summary'
 import { getWorktreeTagFlags } from './worktree-tag-flags'
@@ -56,7 +56,10 @@ import {
   resolveReferenceInputs
 } from '../reference-input'
 
-function getOptionalStartupAgent(flags: Map<string, string | boolean>): TuiAgent | undefined {
+async function getOptionalStartupAgent(
+  flags: Map<string, string | boolean>,
+  client: RuntimeClient
+): Promise<TuiAgent | undefined> {
   const agent = getPresentStringFlag(flags, 'agent')
   if (agent === undefined) {
     const needsAgent = ['prompt', 'model', 'effort', 'surface', 'retry-launch'].find((name) =>
@@ -67,7 +70,7 @@ function getOptionalStartupAgent(flags: Map<string, string | boolean>): TuiAgent
     }
     return undefined
   }
-  return parseCliAgent(agent)
+  return resolveCliAgent(agent, client)
 }
 
 function getOptionalSetupDecision(
@@ -142,7 +145,7 @@ export const WORKTREE_HANDLERS: Record<string, CommandHandler> = {
     const explicitParent = await resolveCreateParentSelector(flags, cwd, client)
     const explicitParentWorktree = explicitParent.parentWorktree
     const explicitParentWorkspace = explicitParent.parentWorkspace
-    const startupAgent = getOptionalStartupAgent(flags)
+    const startupAgent = await getOptionalStartupAgent(flags, client)
     // Read before any request, so a bad prompt, model or effort creates nothing.
     const agentLaunch = startupAgent
       ? readCliAgentLaunch(flags, startupAgent, { createsWorktree: true })
